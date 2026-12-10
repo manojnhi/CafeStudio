@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Photo &amp; Document Resizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6fb;--card:#fff;--tx:#0f172a;--mut:#64748b;--ac:#0ea5a4;--ac2:#6366f1;--bd:#e5e9f2;--sh:0 8px 30px rgba(15,23,42,.07);--tint:rgba(14,165,164,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#141a2e;--tx:#e8ecf8;--mut:#94a0bd;--bd:#232b45;--sh:0 8px 30px rgba(0,0,0,.4);--tint:rgba(45,212,191,.14);--ac:#2dd4bf}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--tx);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:18px 16px 48px;background:radial-gradient(900px 420px at 85% -10%,rgba(99,102,241,.18),transparent 60%),radial-gradient(700px 380px at -10% 0%,rgba(14,165,164,.18),transparent 60%),var(--bg);min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto}
+svg.i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;color:#fff;font-size:26px;box-shadow:var(--sh);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07) rotate(-4deg);box-shadow:0 10px 34px rgba(99,102,241,.5)}}
+h1{font-size:24px;margin:0;letter-spacing:-.02em}h2{font-size:16px;margin:0 0 10px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.top p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.hb{width:34px;height:34px;border-radius:11px;background:var(--tint);color:var(--ac);display:grid;place-items:center;font-size:19px;animation:bob 2.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-6deg)}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+.board ul{list-style:none;margin:0;padding:0;animation:up 90s linear infinite}
+.board .win{height:132px;overflow:hidden;border-radius:14px;background:var(--bg);padding:0 8px}.board:hover ul{animation-play-state:paused}
+@keyframes up{to{transform:translateY(-50%)}}
+.board li{display:flex;gap:10px;align-items:center;padding:9px 12px;margin:6px 0;border-radius:12px;font-size:14px;border:1px solid transparent;animation:fl 4.5s ease-in-out infinite}
+.board li:nth-child(odd){animation-delay:2.2s}
+@keyframes fl{0%,100%{background:transparent}50%{background:var(--tint);border-color:var(--ac)}}
+.app{display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+.ah{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;cursor:pointer}
+.ah b{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;display:grid;place-items:center;font-size:13px}
+.ah::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:.2s}
+.ac:not(.open) .ah::after{transform:rotate(-45deg)}.ac:not(.open) .ab{display:none}.ab{margin-top:12px}
+button{font:inherit;font-size:14px;border:0;border-radius:13px;padding:10px 14px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:600;cursor:pointer;transition:transform .12s,opacity .12s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:active{transform:scale(.96)}button:hover{filter:brightness(1.07)}button[disabled]{opacity:.4;pointer-events:none}
+button.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}button.g.on{border-color:var(--ac);color:var(--ac);background:var(--tint)}
+.seg{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:16px;border:1px solid var(--bd)}
+.seg button{flex:1;background:transparent;color:var(--mut);border-radius:12px}.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 2px 8px rgba(15,23,42,.12)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:24px 12px;border:2px dashed var(--bd);border-radius:18px;cursor:pointer;color:var(--mut);font-size:13px;text-align:center;transition:.15s}
+.drop:hover,.drop.on{border-color:var(--ac);background:var(--tint)}.drop b{color:var(--tx);font-size:15px}.drop .big{font-size:30px;color:var(--ac);animation:bob 2.4s infinite}
+label.l{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:11px 0 4px}
+input,select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:14px}
+input[type=color]{padding:2px;height:42px}input[type=range]{padding:0;accent-color:var(--ac)}input[type=checkbox]{width:auto;accent-color:var(--ac)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ac2);outline-offset:1px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px}
+.chip{border-radius:99px;padding:5px 12px;font-size:13px}.pxbox{border:1px dashed rgba(99,102,241,.45);border-radius:12px;padding:10px;margin:10px 0}
+.note{font-size:12px;color:var(--mut);margin:6px 0 0;line-height:1.45}
+.stagebox{background:#0f172a;border:1px solid #1e293b;border-radius:18px;padding:12px;color:#e8f3ff}
+.sbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:11px;font-weight:800;letter-spacing:.06em}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25);animation:pulse2 1.6s infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
+.sbar span.c{font-weight:700;color:#7dd3fc;background:#153c5a;border:1px solid #24608f;padding:4px 8px;border-radius:6px;letter-spacing:0}
+#stage{display:block;width:100%;height:380px;border-radius:12px;touch-action:none;cursor:crosshair;background-color:#555c69;background-image:linear-gradient(45deg,#ffffff0d 25%,transparent 25%),linear-gradient(-45deg,#ffffff0d 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ffffff0d 75%),linear-gradient(-45deg,transparent 75%,#ffffff0d 75%);background-size:16px 16px}
+.stagebox .seg{background:#1e293b;border-color:#334155}.stagebox .seg button{color:#94a3b8}.stagebox .seg button.on{background:#334155;color:#fff}
+.lang{margin-left:auto;display:grid;gap:3px;font-size:11px;font-weight:700;color:var(--mut)}.lang select{min-width:170px;padding:8px 10px;font-size:13px}#google_translate_element{display:none}.goog-te-banner-frame,.skiptranslate>iframe{display:none!important}body{top:0!important}
+.aib{margin-left:auto;display:flex;align-items:center;gap:6px}.aib small{font-size:10px;font-weight:800;letter-spacing:.07em;color:var(--mut)}.ai{height:34px;padding:0 12px;font-size:12px;border-radius:9px;letter-spacing:.03em}.ai.pro{background:#4f46e5}.ai.loc{background:#10b981}.ai.busy{opacity:.6;pointer-events:none}
+.sl{display:grid;grid-template-columns:112px 1fr 36px;gap:8px;align-items:center;font-size:13px;margin-top:8px}.sl output{color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.stagebox select{background:#1e293b;color:#f1f5f9;border-color:#334155}.stagebox button.g{background:#334155;color:#f1f5f9;border-color:#475569}
+.stage2{min-height:240px;border-radius:14px;background:repeating-conic-gradient(#e4e8f2 0 25%,#f3f5fb 0 50%) 0 0/18px 18px;display:grid;place-items:center;padding:10px}
+.stage2 img{max-width:100%;max-height:420px;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.3);animation:pop .4s}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.empty{color:#4b5a86;text-align:center;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:var(--tint);border-radius:12px;padding:8px 10px}.stat small{color:var(--mut);display:block;font-size:11px}.stat b{font-size:15px}
+.warn{background:#fef3c7;color:#78350f;border-radius:12px;padding:8px 12px;margin-top:10px;display:none;font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:14px;transition:.35s;z-index:9;max-width:92vw;font-size:14px}.toast.show{transform:translate(-50%,0)}
+.pad{width:100%;height:100px;border:2px dashed var(--bd);border-radius:14px;background:#fff;touch-action:none;cursor:crosshair}
+/* ---- colourful theme ---- */
+:root{--pk:#ec4899;--am:#f59e0b;--sk:#0ea5e9;--vi:#8b5cf6;--gr:#22c55e}
+body{background:radial-gradient(900px 480px at 92% -10%,rgba(236,72,153,.22),transparent 60%),radial-gradient(800px 440px at -10% 0%,rgba(14,165,233,.24),transparent 60%),radial-gradient(700px 500px at 55% 112%,rgba(245,158,11,.18),transparent 60%),var(--bg)}
+h1{background:linear-gradient(90deg,#0ea5e9,#6366f1,#ec4899,#f59e0b,#0ea5e9);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.logo{background:linear-gradient(135deg,#0ea5e9,#6366f1 50%,#ec4899)}
+.card{border-top:5px solid var(--c,var(--ac));transition:box-shadow .25s}.card:hover{box-shadow:0 14px 36px rgba(99,102,241,.2)}
+.board{--c:#f59e0b}.app>div:first-child>.card:nth-child(1){--c:#0ea5e9}.app>div:first-child>.card:nth-child(2){--c:#8b5cf6}.app>div:first-child>.card:nth-child(3){--c:#ec4899}
+.app>div:last-child>.card:nth-child(1){--c:#0ea5a4}.app>div:last-child>.card:nth-child(2){--c:#f59e0b}.app>div:last-child>.card:nth-child(3){--c:#22c55e}
+.hb{background:color-mix(in srgb,var(--c,var(--ac)) 18%,transparent);color:var(--c,var(--ac))}
+.ah b{background:linear-gradient(135deg,var(--c,var(--ac)),color-mix(in srgb,var(--c,var(--ac)) 50%,#6366f1));box-shadow:0 4px 10px color-mix(in srgb,var(--c,var(--ac)) 40%,transparent)}
+.drop{border-color:#7dd3fc;background:linear-gradient(135deg,rgba(14,165,233,.08),rgba(139,92,246,.1))}.drop .big{color:var(--sk)}
+#auto,#cauto{background:linear-gradient(135deg,#ec4899,#f59e0b);box-shadow:0 6px 16px rgba(236,72,153,.35)}
+#go{background:linear-gradient(135deg,#0ea5a4,#22c55e)}
+#dl{background:linear-gradient(135deg,#22c55e,#0ea5a4 60%,#0ea5e9);box-shadow:0 10px 24px rgba(34,197,94,.38)}
+.seg button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+.stagebox{background:linear-gradient(160deg,#0f172a,#1e1b4b 70%,#312e81);border-color:#4338ca}
+.stagebox .seg button.on{background:linear-gradient(135deg,#0ea5a4,#6366f1);color:#fff}
+.chip{background:rgba(99,102,241,.12);color:#6366f1;border:1px solid rgba(99,102,241,.35)}.chip:hover{background:#6366f1;color:#fff}
+input[type=range]{accent-color:#ec4899}
+.stat:nth-child(1){background:rgba(14,165,233,.16)}.stat:nth-child(2){background:rgba(34,197,94,.18)}.stat:nth-child(3){background:rgba(139,92,246,.18)}.stat:nth-child(4){background:rgba(245,158,11,.2)}.stat:nth-child(5){background:rgba(236,72,153,.16)}.stat:nth-child(6){background:rgba(14,165,164,.18)}
+.board .win{background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(236,72,153,.1))}
+.board li{border-left:4px solid var(--am)}.board li:nth-child(3n+2){border-left-color:var(--pk)}.board li:nth-child(3n){border-left-color:var(--sk)}
+@keyframes fl{0%,100%{background:transparent}50%{background:rgba(245,158,11,.22);border-top-color:var(--am);border-right-color:var(--am);border-bottom-color:var(--am)}}
+.lang select{border-color:#c7d2fe}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.tools button.tl{flex-direction:column;gap:5px;padding:9px 2px 8px;font-size:11px;font-weight:800;line-height:1.15;text-align:center;border-radius:14px}
+.tools button.tl svg{width:34px;height:34px;flex:none}
+.tools button.tl:hover{border-color:var(--ac);background:var(--tint);filter:none}
+.tools button.tl.live{background:#e6f9ee;border-color:#16a34a;color:#166534}
+@media(max-width:420px){.tools button.tl{font-size:10px}.tools button.tl svg{width:30px;height:30px}}
+.toast{z-index:100005!important}
+#camLive{position:fixed;inset:0;z-index:100003;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;font-family:Arial,"Segoe UI",sans-serif}
+#camLive.open{display:flex}
+#camLive video{width:100%;height:100%;object-fit:contain;background:#000}
+#camLive video.mirror{transform:scaleX(-1)}
+#camLive .cl-hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.8);color:#e8f3ff;font:800 11px Arial,sans-serif;letter-spacing:.05em;padding:7px 14px;border-radius:999px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#camLive .cl-bar{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;gap:34px}
+#camLive .cl-bar button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(15,23,42,.8);color:#fff;font-size:20px;padding:0;display:grid;place-items:center}
+#camLive .cl-bar #clShot{width:72px;height:72px;background:#fff;border:5px solid rgba(255,255,255,.55);box-shadow:0 0 0 3px #0ea5e9 inset}
+#camLive .cl-msg{display:none;max-width:480px;padding:18px;color:#e8f3ff;font-size:13px;line-height:1.5;text-align:left}
+#camLive.err .cl-msg{display:block}
+#camLive.err video,#camLive.err .cl-hint,#camLive.err #clShot,#camLive.err #clFlip{display:none}
+#camLive .cl-msg b{font-size:14px;color:#fff}
+#camLive .cl-msg ol{margin:6px 0 0;padding-left:18px}
+#camLive .cl-msg li{margin:3px 0;color:#c9d8ec}
+#camLive .cl-msg .cl-wait{color:#7dd3fc;font-weight:700;margin-top:8px}
+#camLive .cl-msg button{margin-top:8px;padding:8px 16px;border:0;border-radius:8px;background:#1687f4;color:#fff;font:800 12px Arial,sans-serif;cursor:pointer}
+
+</style>
+<style>
+/* QR SCANNER window (internet based: no phone bridge, no same-network needed) */
+#qsBox #qsModeRow{display:flex;align-items:center;gap:6px;margin:2px 0 8px}
+#qsBox #qsModeRow .qsm{flex:1;padding:8px 10px;border:1.5px solid #cbd5e1;background:#f1f5f9;color:#334155;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer}
+#qsBox #qsModeRow #qsModeOn.on{background:#2269e8;border-color:#2269e8;color:#fff}
+#qsBox #qsModeRow #qsModeOff.on{background:#15803d;border-color:#15803d;color:#fff}
+#qsLanNote{margin:4px 0 10px;font-size:12.5px;color:#33435b}
+#qsLanNote select{margin-left:6px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px}
+#qsOverlay{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.62);padding:16px}
+#qsOverlay.open{display:flex}
+#qsBox{max-height:92vh;overflow:auto;width:100%;max-width:352px;background:#fff;border-radius:18px;padding:20px 18px 16px;text-align:center;font:14px/1.5 Arial,sans-serif;color:#33435b;box-shadow:0 18px 50px rgba(2,6,23,.5)}
+#qsBox h3{margin:0 0 2px;font-size:17px;color:#0f172a}
+#qsSt{min-height:20px;margin:2px 0 4px;font-weight:700;font-size:12.5px}
+#qsSt.ok{color:#16a34a}#qsSt.err{color:#dc2626}#qsSt.wait{color:#0284c7}
+#qsQr{display:block;margin:6px auto;width:280px;height:280px;max-width:100%;image-rendering:pixelated;background:#fff;border:1px solid #e2e8f0;border-radius:12px}
+#qsHelp{margin:4px 0 10px;font-size:12.5px;color:#33435b}
+#qsBox .qs-row{display:flex;gap:8px;margin-top:8px}
+#qsBox button{flex:1;padding:10px;border:0;border-radius:9px;font:800 12px Arial,sans-serif;cursor:pointer;background:#eef2f8;color:#33435b}
+#qsBox button.pri{background:#2269e8;color:#fff}
+#qsBox button:disabled{opacity:.45;cursor:not-allowed}
+#qsSetup{margin-top:12px;text-align:left;font-size:12px;border-top:1px solid #e2e8f0;padding-top:8px}
+#qsSetup summary{cursor:pointer;font-weight:800;color:#33435b}
+#qsSetup p{margin:6px 0}
+#qsHost{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:12px Arial,sans-serif;box-sizing:border-box}
+#qsToast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:100001;background:#16a34a;color:#fff;font:800 13px Arial,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(2,6,23,.3);display:none}
+#qsToast.show{display:block}
+.upload-dropzone #qrTop.live{background:#e6f9ee;border-color:#16a34a}
+/* RECEIVED FILES TRAY (bundle-wise: one block per customer scan, grouped by what the phone chose) */
+#rxTray{position:fixed;left:0;right:0;bottom:0;z-index:99990;background:#0f172a;color:#e8f3ff;box-shadow:0 -8px 28px rgba(2,6,23,.35);padding:8px 12px 10px;font:12px/1.3 Arial,sans-serif;max-height:48vh;overflow:auto}
+#rxTray[hidden]{display:none!important}
+#rxTray button{font:800 11px Arial,sans-serif;border-radius:8px;padding:5px 10px;background:#334155;color:#fff;border:0;cursor:pointer;gap:0}
+#rxTray .rx-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+#rxTray .rx-head b{font-size:12.5px;white-space:nowrap}
+#rxTray .rx-head span{flex:1;color:#9fb3cf;font-size:11px}
+#rxTray .rx-head #rxMin{background:#1d4ed8;font-size:14px;padding:4px 12px}
+#rxTray.min{left:auto;right:12px;background:transparent;box-shadow:none;padding:0 0 8px;overflow:visible}
+#rxTray.min .rx-head{margin:0;background:#0f172a;border-radius:999px;padding:5px 8px 5px 12px;box-shadow:0 4px 16px rgba(2,6,23,.4)}
+#rxTray.min .rx-head span,#rxTray.min #rxClear,#rxTray.min .rx-groups{display:none}
+#rxTray .rx-groups{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:flex-start}
+#rxTray .rx-group>em{display:block;font-style:normal;font-weight:800;color:#7dd3fc;font-size:11px;letter-spacing:.04em;margin:6px 0 2px}
+#rxTray .rx-row{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 2px;max-width:100%}
+#rxTray .rx-bundle{flex:none;border:1px solid #334155;border-radius:10px;padding:5px 8px 6px;background:#111b30}
+#rxTray .rx-cap{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#9fb3cf;margin-bottom:5px;white-space:nowrap}
+#rxTray .rx-cap button{margin-left:auto;padding:1px 7px;font-size:10px;background:#3b1d2a;color:#fecaca}
+#rxTray .rx-list{display:flex;gap:10px;padding:6px 6px 2px}
+#rxTray .rx-item{position:relative;flex:none;width:56px;height:70px;border-radius:8px;border:2px solid #475569;cursor:pointer;background:#1e293b}
+#rxTray .rx-item.active{border-color:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.35)}
+#rxTray .rx-item img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block;pointer-events:none}
+#rxTray .rx-x{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border:0;border-radius:50%;background:#ef4444;color:#fff;font:900 15px/22px Arial,sans-serif;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#rxTray .rx-num{position:absolute;left:3px;bottom:3px;background:rgba(15,23,42,.8);color:#fff;font:800 10px Arial,sans-serif;padding:1px 5px;border-radius:6px;pointer-events:none}
+body.rx-on{padding-bottom:200px}
+body.rx-on.rx-min{padding-bottom:48px}
+
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="wa-look">
+/* ===== Same look as whatsapp-print.html: navy header with gold line, blue accent, soft white cards =====
+   Look only: no ids, classes or scripts were changed. */
+:root{
+  --bg:#f2f5fa;--card:#fff;--tx:#0e1a2b;--mut:#5a6779;
+  --ac:#1b5fc4;--ac2:#1b5fc4;--bd:#dde4ee;--bd2:#c3cdda;
+  --tint:rgba(27,95,196,.08);--gold:#e0a21b;--hdr:#0c2340;--hdr2:#16407a;
+  --r-lg:16px;--r-md:12px;--r-sm:9px;
+  --sh:0 1px 2px rgba(15,35,64,.06),0 1px 1px rgba(15,35,64,.04);
+  --sh2:0 6px 18px rgba(15,35,64,.10);
+  --ring:0 0 0 3px rgba(27,95,196,.22);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b121c;--card:#131d2b;--tx:#e8eef6;--mut:#9aa9bc;
+  --ac:#5ea6f5;--ac2:#5ea6f5;--bd:#243349;--bd2:#33465f;
+  --tint:rgba(94,166,245,.13);--gold:#f0b43a;--hdr:#0a1a2e;--hdr2:#12335d;
+  --sh:0 1px 2px rgba(0,0,0,.35);--sh2:0 8px 22px rgba(0,0,0,.45);
+  --ring:0 0 0 3px rgba(94,166,245,.30);
+}}
+
+/* page */
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI Variable Text","Segoe UI",Hind,Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--tint);color:var(--ac)}
+:focus-visible{outline:0}
+
+/* header */
+.top{position:relative;flex-wrap:wrap;padding:12px 16px;border-radius:var(--r-lg);background:linear-gradient(120deg,var(--hdr),var(--hdr2));box-shadow:0 8px 22px rgba(12,35,64,.28);color:#fff}
+.top::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,var(--gold),transparent 70%);pointer-events:none}
+.top h1{font-size:19px;font-weight:650;letter-spacing:.005em;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;-webkit-text-fill-color:#fff;animation:none}
+.top p{color:rgba(255,255,255,.82)}
+.logo{width:44px;height:44px;font-size:22px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);box-shadow:none;animation:none}
+.lang{color:rgba(255,255,255,.88)}
+.lang select{background:rgba(255,255,255,.96);color:#0e1a2b;border:1px solid rgba(255,255,255,.4);border-radius:var(--r-sm);font-weight:600}
+.hb{background:var(--tint);color:var(--ac);border-radius:10px;animation:none}
+
+/* cards */
+.card{border:1px solid var(--bd);border-radius:var(--r-lg);box-shadow:var(--sh);transition:box-shadow .18s,border-color .18s}
+.card:hover{box-shadow:var(--sh2)}
+.card>h2{padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--bd);font-size:15px;font-weight:650}
+h2{letter-spacing:0}
+
+/* step cards (accordion) */
+.card.ac{padding:0;overflow:hidden}
+.card.ac.open{border-color:color-mix(in srgb,var(--ac) 35%,var(--bd))}
+.ah{padding:13px 14px;font-size:14px;font-weight:650}
+.ac.open>.ah{border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--ac) 4%,var(--card))}
+.ah b{width:30px;height:30px;border-radius:9px;background:var(--tint);color:var(--ac);box-shadow:none;font-size:14px}
+.ac.open .ah::after{border-color:var(--ac)}
+.ab{margin-top:0;padding:14px}
+
+/* notice board */
+.board .win{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r-md)}
+.board li{border-left-width:3px;animation:none;color:var(--tx)}
+
+/* buttons */
+button{border-radius:var(--r-sm);background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac));box-shadow:0 3px 8px rgba(27,95,196,.28);font-weight:600}
+button:hover{filter:brightness(1.06)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:0;box-shadow:var(--ring)}
+button.g{background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--sh)}
+button.g:hover{background:var(--tint);border-color:color-mix(in srgb,var(--ac) 55%,var(--bd));filter:none}
+button.g.on{background:var(--tint);border-color:var(--ac);color:var(--ac);box-shadow:inset 0 -3px 0 var(--ac)}
+#auto,#cauto,#go{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac));box-shadow:0 3px 8px rgba(27,95,196,.3)}
+#dl{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac));box-shadow:0 6px 16px rgba(27,95,196,.35)}
+#dl[disabled]{box-shadow:none}
+.ai{border-radius:var(--r-sm)}
+.ai.pro{background:var(--ac)}
+.ai.loc{background:#0f766e}
+
+/* ID-style tool tiles (icon over label) */
+.tools button.tl{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:var(--r-md);box-shadow:var(--sh);padding:11px 4px 9px;font-weight:700}
+.tools button.tl:hover{background:var(--tint);border-color:color-mix(in srgb,var(--ac) 55%,var(--bd))}
+.tools button.tl.live{background:#e6f9ee;border-color:#16a34a;color:#166534}
+
+/* segmented control */
+.seg{background:color-mix(in srgb,var(--card) 70%,var(--bg));border:1px solid var(--bd);border-radius:var(--r-md);padding:4px;gap:4px}
+.seg button{background:transparent;color:var(--mut);border:0;box-shadow:none;border-radius:9px}
+.seg button:hover{background:var(--tint);color:var(--tx)}
+.seg button.on{background:var(--card);color:var(--ac);box-shadow:var(--sh),0 0 0 1px var(--bd);font-weight:700}
+#mseg button{height:44px}
+
+/* drop zone */
+.drop{border:1.5px dashed color-mix(in srgb,var(--ac) 40%,var(--bd2));border-radius:var(--r-lg);background:radial-gradient(120% 90% at 50% 0%,var(--tint),transparent 70%),var(--card);padding:26px 12px;transition:background .18s,border-color .18s}
+.drop:hover,.drop.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--card))}
+.drop .big{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;font-size:24px;color:var(--ac);background:var(--tint);box-shadow:0 0 0 8px color-mix(in srgb,var(--ac) 6%,transparent);animation:none}
+
+/* fields */
+input,select{border-radius:var(--r-sm);border:1px solid var(--bd2);background:var(--card);color:var(--tx);transition:border-color .14s,box-shadow .14s}
+input:hover,select:hover{border-color:var(--ac)}
+input:focus,select:focus{outline:0;border-color:var(--ac);box-shadow:var(--ring)}
+.lang select{border-color:rgba(255,255,255,.4)}
+label.l{font-weight:600}
+.pxbox{border:1px dashed color-mix(in srgb,var(--ac) 45%,var(--bd2));border-radius:var(--r-md);background:color-mix(in srgb,var(--ac) 3%,var(--card))}
+button.chip,button.g.chip{border-radius:99px;background:var(--tint);color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 30%,transparent);box-shadow:none;font-weight:600;padding:5px 12px}
+button.chip:hover,button.g.chip:hover{background:var(--ac);color:#fff;border-color:var(--ac)}
+
+/* switches (the check boxes) */
+.chk{padding:9px 12px;gap:10px;font-size:13px;font-weight:600;line-height:1.3;border:1px solid var(--bd);border-radius:var(--r-md);background:var(--card);transition:border-color .14s}
+.chk:hover{border-color:var(--bd2)}
+.chk input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:34px;height:20px;padding:0;border:0;border-radius:99px;background:var(--bd2);cursor:pointer;transition:background .15s}
+.chk input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.chk input[type=checkbox]:checked{background:var(--ac)}
+.chk input[type=checkbox]:checked::after{left:16px}
+
+/* sliders */
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;margin:6px 0;padding:0;border:0;border-radius:99px;background:var(--bd2);accent-color:var(--ac)}
+input[type=range]:focus{box-shadow:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--ac);box-shadow:0 1px 4px rgba(15,35,64,.3)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--ac)}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:var(--ring)}
+.sl output{color:var(--ac);font-weight:700;background:var(--tint);border-radius:7px;padding:1px 4px;text-align:center}
+
+/* smart crop stage (dark navy panel) */
+.stagebox{background:linear-gradient(160deg,#0a1a2e,#10305a);border:1px solid #1d4478;border-radius:var(--r-md);color:#e8f3ff}
+#stage{border:1px solid #2b4a7a;border-radius:var(--r-sm)}
+.stagebox .seg{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+.stagebox .seg button{color:#a9bbd3}
+.stagebox .seg button:hover{background:rgba(255,255,255,.08);color:#fff}
+.stagebox .seg button.on{background:#1b5fc4;color:#fff;box-shadow:none}
+.stagebox select{background:#12284a;color:#f1f5f9;border-color:#2b4a7a}
+.stagebox button.g{background:#1a3358;color:#f1f5f9;border-color:#2f5183;box-shadow:none}
+.stagebox button.g:hover{background:#244472}
+.stagebox .chk{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#e8f3ff}
+.stagebox .chk input[type=checkbox]{background:#3b5782}
+.stagebox .chk input[type=checkbox]:checked{background:#4d94ee}
+.sbar span.c{background:#12335d;border-color:#2b6fa3;color:#9bd3ff}
+
+/* preview and numbers */
+.stage2{border:1px solid var(--bd);border-radius:var(--r-md)}
+.stat:nth-child(n){background:var(--bg);border:1px solid var(--bd);border-radius:var(--r-sm)}
+.pad{border:1.5px dashed var(--bd2);border-radius:var(--r-md)}
+.toast{background:var(--hdr);border-radius:var(--r-md);box-shadow:var(--sh2)}
+
+/* received files tray */
+#rxTray{background:var(--card);color:var(--tx);border-top:1px solid var(--bd2);box-shadow:0 -6px 20px rgba(15,35,64,.12);font-family:inherit}
+#rxTray button{background:var(--card);color:var(--tx);border:1px solid var(--bd2);border-radius:7px;box-shadow:none;font-family:inherit}
+#rxTray .rx-head span{color:var(--mut)}
+#rxTray .rx-head #rxMin{background:var(--ac);color:#fff;border-color:var(--ac)}
+#rxTray.min .rx-head{background:var(--card);border:1px solid var(--bd2);box-shadow:var(--sh2)}
+#rxTray .rx-group>em{color:var(--ac)}
+#rxTray .rx-bundle{background:var(--bg);border-color:var(--bd)}
+#rxTray .rx-cap{color:var(--mut)}
+#rxTray .rx-cap button{background:#fef2f2;color:#b91c1c;border-color:#e4b4b4}
+#rxTray .rx-item{background:var(--card);border-color:var(--bd2)}
+#rxTray .rx-item.active{border-color:var(--ac);box-shadow:0 0 0 2px var(--tint)}
+
+/* QR scanner window */
+#qsBox{border-radius:20px;font-family:inherit}
+#qsBox button{border-radius:10px}
+#qsBox button.pri,#qsBox #qsModeRow #qsModeOn.on{background:#1b5fc4;border-color:#1b5fc4;color:#fff}
+
+/* dark mode touches */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}
+  :root:not([data-theme="light"]) button{color:#04101f}
+  :root:not([data-theme="light"]) button.g,:root:not([data-theme="light"]) .tools button.tl,:root:not([data-theme="light"]) #rxTray button{color:var(--tx)}
+  :root:not([data-theme="light"]) .seg button{color:var(--mut)}
+  :root:not([data-theme="light"]) .seg button.on,:root:not([data-theme="light"]) button.g.on{color:var(--ac)}
+  :root:not([data-theme="light"]) button.chip,:root:not([data-theme="light"]) button.g.chip{color:var(--ac)}
+  :root:not([data-theme="light"]) button.chip:hover,:root:not([data-theme="light"]) button.g.chip:hover{color:#04101f}
+  :root:not([data-theme="light"]) .stagebox .seg button{color:#a9bbd3}
+  :root:not([data-theme="light"]) .stagebox .seg button.on{color:#fff}
+  :root:not([data-theme="light"]) .stagebox button.g,:root:not([data-theme="light"]) .stagebox select{color:#f1f5f9}
+  :root:not([data-theme="light"]) .ai.loc{background:#2dd4bf}
+  :root:not([data-theme="light"]) #rxTray .rx-head #rxMin{color:#04101f}
+  :root:not([data-theme="light"]) .tools button.tl.live{background:#0f2a1c;color:#86efac;border-color:#22c55e}
+  :root:not([data-theme="light"]) #rxTray .rx-cap button{background:#2a1215;color:#f87171;border-color:#5b2a2f}
+}
+</style>
+<style id="wa-look2">
+/* ===== Layout like the ID & Document Scanner screenshot: header + notice board, Settings pills, Crop Preview drop zone ===== */
+.wrap{max-width:1180px}
+/* header */
+.top{gap:12px;padding:10px 14px}
+.top p{display:none}
+.top h1{white-space:nowrap;margin-right:4px}
+.lang{margin-left:0;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#fff}
+.lang select{min-width:120px;max-width:170px;padding:8px 10px;font-size:13px}
+.nbx{flex:1 1 240px;min-width:0;height:50px;display:flex;align-items:center;gap:10px;padding:4px 12px 4px 9px;border-radius:12px;border:1px solid var(--bd);border-left:4px solid var(--gold);background:var(--card);box-shadow:var(--sh);color:var(--tx)}
+.nbx-h{flex:none;display:flex;align-items:center;gap:7px;font:900 10px/1.15 Arial,sans-serif;letter-spacing:.09em;color:var(--tx);text-align:left}
+.nbx-h svg{width:17px;height:17px;color:var(--gold);transform-origin:50% 10%}
+.nbx-win{flex:1;min-width:0;height:42px;overflow:hidden;border-left:3px solid var(--ac);padding-left:9px}
+.nbx ul{list-style:none;margin:0;padding:0;animation:up 90s linear infinite}
+.nbx:hover ul{animation-play-state:paused}
+.nbx li{display:flex;align-items:center;min-height:21px;margin:0 0 1px;padding:1px 4px;font:700 12px/1.25 "Segoe UI",Arial,sans-serif;color:var(--tx)}
+.nbx li .hb{display:none}
+@media(max-width:900px){.nbx{order:9;flex:1 1 100%}}
+
+/* left column: Settings with compact pills */
+.app{grid-template-columns:300px minmax(0,1fr);gap:14px}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+.left{display:flex;flex-direction:column;gap:10px}
+.left>.card{margin-bottom:0}
+.navlbl{padding:2px 4px 0;font-size:13px;font-weight:700;color:var(--mut)}
+.left>.card.ac:not(.open){align-self:flex-start;width:fit-content;min-width:180px;max-width:100%;box-shadow:var(--sh2)}
+.card.ac>.ah{min-height:40px;padding:6px 12px;gap:9px;font-size:13.5px;font-weight:700}
+.ah b{width:26px;height:26px;border-radius:8px;flex:none}
+.ah b svg.i{width:16px;height:16px;stroke:var(--ac)}
+.ah::after{margin-left:auto;flex:none}
+.left>.card.ac:not(.open) .ah::after{margin-left:10px}
+
+/* Crop Preview panel */
+#wsCrop{padding:16px}
+#wsCrop>h2{margin:0 0 12px;padding-bottom:0;border-bottom:0;font-size:15px}
+#wsCrop.empty-on>h2 .hb,#wsCrop.empty-on>h2 .aib{display:none}
+#wsCrop.empty-on .stagebox{visibility:hidden;height:0;overflow:hidden;padding:0;border:0;margin:0}
+#wsCrop.empty-on>.note{display:none}
+#wsCrop:not(.empty-on) #empC{display:none}
+.empc{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px 16px;text-align:center;border:1px dashed color-mix(in srgb,var(--ac) 45%,var(--bd2));border-radius:var(--r-lg);background:radial-gradient(120% 90% at 50% 0%,var(--tint),transparent 70%),var(--card);transition:background .18s,border-color .18s}
+.empty-art{width:170px;max-width:60%;height:auto;margin:0 0 2px;overflow:visible}
+.empty-art .ea-sh{fill:color-mix(in srgb,var(--ac) 16%,transparent)}
+.empty-art .ea-s{fill:var(--card);stroke:color-mix(in srgb,var(--ac) 65%,var(--bd2));stroke-width:2.5}
+.empty-art .ea-b{fill:var(--ac);stroke:var(--card);stroke-width:4}
+.empty-art .ea-a{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .empty-art .ea-a{stroke:#04101f}}
+.empty-art circle.ea-b,.empty-art .ea-a{animation:eaBob 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes eaBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.empty-drag b{display:block;font-size:14px;font-weight:800;color:var(--ac)}
+.empty-drag .dd-on{display:none}
+.empty-or{font-size:12px;color:var(--mut);margin-top:2px}
+.empty-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:4px}
+.empty-actions button.ea{flex-direction:column;justify-content:center;gap:4px;width:60px;height:60px;min-width:0;padding:4px 2px;border-radius:var(--r-sm);font-size:10px;line-height:1.1;text-align:center}
+.empty-actions button.ea b{font-size:10px;font-weight:700;white-space:normal}
+.empty-actions .aico{display:grid;place-items:center;width:20px;height:20px}
+.empty-actions .aico svg,.empty-actions .aico svg.i{width:20px;height:20px;border-radius:5px}
+.empty-actions .aico svg.i{stroke:#0e7c66}
+.empc.over{border-style:solid;border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--card))}
+.empc.over .dd-idle{display:none}.empc.over .dd-on{display:block}
+.empc.over .empty-art{transform:scale(1.07);transition:transform .18s}
+
+/* received files: small panel bottom-left */
+#rxTray.min{left:12px;right:auto;bottom:52px}
+#rxTray.min .rx-head{border-radius:10px;padding:6px 8px 6px 12px}
+@media(prefers-reduced-motion:reduce){.empty-art *,.nbx ul{animation:none!important}}
+</style>
+<style id="wa-look3">#wsCrop.empty-on #chgFile{display:none}#wsCrop>#upmsg{margin:0 0 10px}#wsCrop>#upmsg[hidden]{display:none}</style><style id="wa-look4">
+/* all Settings headings and the Restart button: same width, height and text size */
+.left>.card.ac{align-self:stretch;width:100%;min-width:0}
+.left>.card.ac:not(.open){width:100%;min-width:0}
+.card.ac>.ah{height:44px;min-height:44px;padding:0 12px;font-size:13.5px;font-weight:700}
+.left #rsBtn{position:static;display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;height:46px;margin:0;padding:0 14px;border-radius:16px;background:#b45309;color:#fff;font:700 13.5px "Segoe UI Variable Text","Segoe UI",Hind,Inter,system-ui,sans-serif;box-shadow:var(--sh2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;z-index:auto}
+.left #rsBtn:hover{filter:brightness(1.08)}
+.left>.card.ac:not(.open) .ah::after{margin-left:auto}
+#rxTray.min{bottom:14px}
+</style><style id="wa-look5">
+/* closed headings and Restart button: width follows the longest text, all equal; Restart is light gray */
+.left>.card.ac:not(.open),.left #rsBtn{width:var(--pillw,232px);max-width:100%}
+.left>.card.ac:not(.open){align-self:flex-start}
+.left #rsBtn{background:#e6e9ee;color:#1f2937;border:1px solid #cfd5dd;box-shadow:var(--sh)}
+.left #rsBtn.ok,.left #rsBtn.bad{color:#fff;border-color:transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .left #rsBtn{background:#2b3646;color:#e8eef6;border-color:#3d4a5e}}
+</style><style id="rx-pass">
+/* ===== Received panel: same look and behaviour as Passport Photo Tool (blue pill, thumbnails column, Clear all) ===== */
+body.rx-on,body.rx-on.rx-min{padding-bottom:0}
+#rxTray#rxTray{position:fixed;left:auto;right:12px;top:84px;bottom:auto;width:auto;max-width:none;max-height:calc(100vh - 100px);overflow:visible;padding:6px;border-radius:14px;display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#0f172a;color:#e8f3ff;border:0;box-shadow:0 10px 30px rgba(2,6,23,.4);z-index:99990}
+#rxTray#rxTray[hidden]{display:none!important}
+#rxTray .rx-blue{display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:8px 10px;background:#1d4ed8;color:#fff;font:800 12px Arial,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(2,6,23,.35)}
+#rxTray .rx-blue b{min-width:18px;padding:0 5px;border-radius:99px;background:#fff;color:#1d4ed8;font:800 11px/18px Arial,sans-serif;text-align:center}
+#rxTray .rx-body{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0}
+#rxTray .rx-list{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:12px;overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 230px);padding:12px 8px 6px;scrollbar-width:thin}
+#rxTray .rx-item{position:relative;flex:none;width:76px;height:96px;border-radius:8px;border:2px solid #475569;cursor:pointer;background:#1e293b}
+#rxTray .rx-item.active{border-color:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.35)}
+#rxTray .rx-item img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block;pointer-events:none}
+#rxTray .rx-x{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border:0;border-radius:50%;background:#ef4444;color:#fff;font:900 15px/22px Arial,sans-serif;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#rxTray .rx-x:hover{background:#dc2626}
+#rxTray .rx-num{position:absolute;left:3px;bottom:3px;background:rgba(15,23,42,.8);color:#fff;font:800 10px Arial,sans-serif;padding:1px 5px;border-radius:6px;pointer-events:none}
+#rxTray #rxClear{width:100%;border:0;border-radius:8px;padding:5px 10px;background:#334155;color:#fff;font:800 11px Arial,sans-serif;cursor:pointer}
+#rxTray#rxTray.min{background:transparent;box-shadow:none;padding:0;left:auto;right:12px;top:84px;bottom:auto;width:auto;overflow:visible}
+#rxTray.min .rx-body{display:none}
+
+/* ===== Smart AI Photo Cleaner inside Settings: same heading style as the other settings, compact ===== */
+#cleanCard .ab{padding:8px 10px}
+#cleanCard .clhd{display:flex;justify-content:flex-end;margin-bottom:6px}
+#cleanCard #cauto{padding:4px 10px;font-size:11.5px;min-height:0;height:26px;border-radius:8px}
+#cleanCard #cauto svg.i{width:13px;height:13px}
+#cleanCard .seg{padding:2px;gap:2px;border-radius:10px}
+#cleanCard .seg button{padding:4px 2px;font-size:11px;min-height:0;border-radius:8px}
+#cleanCard .sl{grid-template-columns:84px 1fr 30px;gap:6px;font-size:11.5px;margin-top:4px}
+#cleanCard .sl output{font-size:10.5px;padding:0 2px}
+#cleanCard input[type=range]{height:14px}
+#cleanCard .note{font-size:10.5px;margin:6px 0 0;line-height:1.3}
+
+/* ===== Smart Crop (left) and Preview & download (right): same size, side by side, smaller ===== */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.pair>.card{margin:0;min-width:0;display:flex;flex-direction:column;padding:10px}
+.pair>.card>h2{font-size:13px;margin:0 0 8px;gap:6px;flex-wrap:wrap}
+.pair #wsCrop{padding:10px}
+.pair #wsCrop>h2{margin:0 0 8px;font-size:13px}
+.pair .stagebox{padding:8px;border-radius:12px;flex:1}
+.pair #stage{height:250px}
+.pair .stagebox .sbar{font-size:10.5px}
+.pair .stagebox .row{gap:6px;margin-top:6px}
+.pair .stagebox .row>*{min-width:0}
+.pair .stagebox select,.pair .stagebox button{font-size:11px;padding:5px 6px;min-height:0}
+.pair .stagebox .seg button{padding:5px 3px}
+.pair .stagebox .chk{font-size:10.5px;padding:3px 6px}
+.pair .stagebox .row>div[style*="min-width"]{min-width:0!important;flex:1 1 100%!important}
+.pair .stagebox .seg{min-width:0!important}
+.pair .aib small{font-size:9px}
+.pair .aib button,.pair #chgFile{padding:3px 7px;font-size:10.5px;min-height:0}
+.pair .note{font-size:10.5px;margin:6px 0 0;line-height:1.3}
+.pair #pvCard .stage2{min-height:250px;flex:1;padding:6px}
+.pair #pvCard .stage2 img{max-height:236px}
+.pair #pvCard .stats{grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
+.pair #pvCard .stat{padding:5px 7px}
+.pair #pvCard .stat small{font-size:9.5px}
+.pair #pvCard .stat b{font-size:12px}
+.pair #pvCard #s6,.pair #pvCard #s5{font-size:11px!important}
+.pair #pvCard #dl{padding:9px!important;font-size:13px!important}
+.pair #pvCard .warn{font-size:11px}
+@media(max-width:1000px){.pair{grid-template-columns:1fr}.pair #stage{height:300px}}
+#rxTray .rx-none{display:none;color:#9fb3cf;font:700 11px Arial,sans-serif;padding:6px 8px;text-align:center;max-width:110px}
+#rxTray.empty .rx-none{display:block}
+#rxTray.empty .rx-list,#rxTray.empty #rxClear{display:none}
+/* before a file is chosen: the select-file panel uses the full width; Smart Crop + Preview sit side by side once a file is loaded */
+.pair #wsCrop.empty-on .stagebox{flex:none}
+.pair:has(#wsCrop.empty-on){grid-template-columns:1fr}
+.pair:has(#wsCrop.empty-on) #pvCard{display:none}
+/* ===== Received: sits at the bottom of Settings as a button like the others; the thumbnails open UPWARD above the Settings buttons ===== */
+.left #rxTray#rxTray,.left #rxTray#rxTray.min{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:var(--pillw,232px);max-width:100%;max-height:none;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;display:block;z-index:30}
+.left #rxTray#rxTray[hidden]{display:block!important}
+.left #rxTray .rx-blue{width:100%;height:44px;justify-content:flex-start;gap:8px;padding:0 12px;border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);font:700 13.5px "Segoe UI Variable Text","Segoe UI",Hind,Inter,system-ui,sans-serif;box-shadow:var(--sh2)}
+.left #rxTray .rx-blue span{flex:1;text-align:left}
+.left #rxTray .rx-blue b{background:var(--ac);color:#fff}
+.left #rxTray .rx-blue::after{content:"";width:7px;height:7px;border-right:2px solid var(--ac);border-top:2px solid var(--ac);transform:rotate(-45deg);margin-left:2px;flex:none}
+.left #rxTray:not(.min) .rx-blue::after{transform:rotate(135deg)}
+.left #rxTray .rx-body{position:absolute;left:0;bottom:calc(100% + 8px);width:max(100%,264px);max-height:70vh;padding:10px;border:1px solid var(--bd2);border-radius:14px;background:var(--card);box-shadow:0 -10px 30px rgba(15,35,64,.22);align-items:stretch;overflow:auto}
+.left #rxTray.min .rx-body{display:none}
+.left #rxTray .rx-list{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start;gap:12px;max-height:55vh;padding:10px 6px 4px;overflow-x:hidden;overflow-y:auto}
+.left #rxTray .rx-item{background:var(--bg);border-color:var(--bd2)}
+.left #rxTray .rx-item.active{border-color:var(--ac);box-shadow:0 0 0 2px var(--tint)}
+.left #rxTray .rx-none{color:var(--mut);max-width:none;padding:4px 2px}
+.left #rxTray #rxClear{background:#fef2f2;color:#b91c1c;border:1px solid #e4b4b4}
+/* ===== Receive Panel layout: title + close, Batch | Files columns, Clear all ===== */
+.left #rxTray#rxTray .rx-body{width:284px;max-width:calc(100vw - 24px);height:min(450px,72vh);max-height:none;padding:10px 10px 10px;gap:8px;align-items:stretch;overflow:hidden;display:flex;flex-direction:column}
+.left #rxTray#rxTray.min .rx-body{display:none}
+.left #rxTray .rx-top{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 8px;border-bottom:1px solid var(--bd)}
+.left #rxTray .rx-top b{font-size:14px;color:var(--tx)}
+.left #rxTray #rxClose{width:34px;height:30px;padding:0;border:1px solid var(--bd2);border-radius:9px;background:var(--bg);color:var(--tx);font-size:12px;cursor:pointer}
+.left #rxTray .rx-cols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.05fr;gap:8px}
+.left #rxTray .rx-col{min-height:0;display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);overflow:hidden}
+.left #rxTray .rx-col h4{margin:0;padding:2px 0 4px;text-align:center;font-size:13px;color:var(--tx);border-bottom:1px solid var(--bd)}
+.left #rxTray .rx-col h4 i{font-style:normal;font-weight:600;font-size:11px;color:var(--mut)}
+.left #rxTray .rx-batches{display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.left #rxTray .rx-bk{border:0;background:transparent;color:#1b5fc4;font:700 12px Arial,sans-serif;text-align:left;padding:3px 4px;border-radius:6px;cursor:pointer}
+.left #rxTray .rx-bk.on{background:var(--tint)}
+.left #rxTray .rx-col button.rx-wide,.left #rxTray .rx-two button{border:1px solid var(--bd2);border-radius:8px;background:var(--card);color:var(--tx);font:700 11.5px Arial,sans-serif;padding:5px 4px;cursor:pointer}
+.left #rxTray .rx-col button:disabled{opacity:.5;cursor:default}
+.left #rxTray .rx-two{display:flex;gap:6px}.left #rxTray .rx-two button{flex:1;min-width:0}
+.left #rxTray .rx-two button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.left #rxTray#rxTray .rx-list{flex:1;min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-content:flex-start;gap:10px 8px;max-height:none;padding:8px 4px 4px;overflow-y:auto;overflow-x:hidden}
+.left #rxTray#rxTray .rx-item{width:48px;height:60px}
+.left #rxTray#rxTray .rx-x{width:18px;height:18px;top:-7px;right:-7px;font:900 13px/18px Arial,sans-serif}
+.left #rxTray .rx-item.sel{border-color:#16a34a;box-shadow:0 0 0 2px rgba(22,163,74,.35)}
+.left #rxTray .rx-ck{position:absolute;left:3px;top:3px;width:15px;height:15px;border-radius:4px;background:#fff;border:1.5px solid #64748b;color:#16a34a;font:900 11px/12px Arial,sans-serif;text-align:center}
+.left #rxTray .rx-item.sel .rx-ck{border-color:#16a34a}
+.left #rxTray #rxClear{width:100%;padding:9px;border:1px solid var(--bd2);border-radius:10px;background:var(--card);color:var(--tx);font:700 13px Arial,sans-serif}
+.left #rxTray .rx-none{display:none!important}
+/* ===== Receive Panel + Restart Servers buttons: same blue-grey pill look, icon in a small tile ===== */
+.left #rsBtn#rsBtn,.left #rxTray#rxTray .rx-blue{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border:1px solid #8f9db9;border-radius:16px;background:#b3bfd6;color:#1b2540;font:700 13.5px "Segoe UI Variable Text","Segoe UI",Hind,Inter,system-ui,sans-serif;box-shadow:0 1px 3px rgba(15,35,64,.15);text-align:left;white-space:nowrap}
+.left #rsBtn#rsBtn:hover,.left #rxTray#rxTray .rx-blue:hover{filter:brightness(1.04)}
+.left #rsBtn#rsBtn.ok{background:#16a34a;color:#fff;border-color:#16a34a}
+.left #rsBtn#rsBtn.bad{background:#dc2626;color:#fff;border-color:#dc2626}
+.btile{width:26px;height:26px;border-radius:8px;background:#a3b1cd;display:grid;place-items:center;flex:none}
+.btile svg{width:15px;height:15px;fill:none;stroke:#1b2540;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btxt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.left #rxTray#rxTray .rx-blue b{background:#1b2540;color:#fff;min-width:18px;font-size:10.5px;line-height:17px}
+.left #rxTray#rxTray .rx-blue::after{border-color:#1b2540}
+.left #rxTray#rxTray .rx-blue>.btile{flex:none;width:26px}
+.left #rxTray#rxTray .rx-blue>.btxt{flex:1;min-width:0}
+/* ===== Preview side uses the same dark look as Smart Crop; file stats sit small in the header above the view; both views equal and always left/right ===== */
+.pair{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.pair .pvbox{background:linear-gradient(160deg,#0a1a2e,#10305a);border:1px solid #1d4478;border-radius:12px;padding:8px;color:#e8f3ff;flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pair .pvbar{display:flex;align-items:center;gap:6px;font:800 10.5px Arial,sans-serif;letter-spacing:.06em;color:#e8f3ff}
+.pair .pvbar .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex:none}
+.pair .pvbox .stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.pair .pvbox .stats4 .stat{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:7px!important;padding:3px 5px;min-width:0}
+.pair .pvbox .stats4 .stat small{display:block;font-size:8.5px;line-height:1.2;color:#9fb3cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pair .pvbox .stats4 .stat b{display:block;font-size:10.5px;line-height:1.25;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pair #pvCard .pvbox .stage2,.pair #stage{height:250px;min-height:0;box-sizing:border-box;border:1px solid #2b4a7a;border-radius:8px;background-color:#555c69;background-image:linear-gradient(45deg,#ffffff0d 25%,transparent 25%),linear-gradient(-45deg,#ffffff0d 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ffffff0d 75%),linear-gradient(-45deg,transparent 75%,#ffffff0d 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;padding:6px;flex:none}
+.pair #stage{padding:0}
+.pair #pvCard .pvbox .stage2 .empty{color:#c8d6ea}
+.pair #pvCard .pvbox .stage2 img{max-height:236px;max-width:100%}
+@media(max-width:1000px){.pair{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pair #pvCard .pvbox .stage2,.pair #stage{height:200px}.pair #pvCard .pvbox .stage2 img{max-height:188px}.pair .pvbox .stats4{grid-template-columns:1fr 1fr}}
+.pair .stagebox .sbar{margin-bottom:23px}
+</style>
+</head><body><div class="wrap">
+<header class="top"><div class="logo" data-ic="image"></div><div><h1>Photo &amp; Document Resizer</h1><p>Smart crop, resize, format converter and signature in one place</p></div>
+<div class="nbx"><div class="nbx-h"><span data-ic="bell"></span><span>NOTICE<br>BOARD</span></div><div class="nbx-win"><ul id="notes"></ul></div></div><label class="lang" for="lang"><span>Language</span><select id="lang" class="notranslate" translate="no" aria-label="Select tool language"><option value="en">English</option><option value="as">Assamese (অসমীয়া)</option><option value="bn">Bengali (বাংলা)</option><option value="doi">Dogri (डोगरी)</option><option value="gu">Gujarati (ગુજરાતી)</option><option value="hi">Hindi (हिन्दी)</option><option value="kn">Kannada (ಕನ್ನಡ)</option><option value="kok">Konkani (कोंकणी)</option><option value="mai">Maithili (मैथिली)</option><option value="ml">Malayalam (മലയാളം)</option><option value="mr">Marathi (मराठी)</option><option value="ne">Nepali (नेपाली)</option><option value="or">Odia (ଓଡ଼ିଆ)</option><option value="pa">Punjabi (ਪੰਜਾਬੀ)</option><option value="sa">Sanskrit (संस्कृतम्)</option><option value="sd">Sindhi (سنڌي)</option><option value="ta">Tamil (தமிழ்)</option><option value="te">Telugu (తెలుగు)</option><option value="ur">Urdu (اردو)</option><option value="ar">Arabic (العربية)</option><option value="es">Spanish (Español)</option><option value="fr">French (Français)</option></select></label><div id="google_translate_element"></div></header>
+
+
+<div class="app"><div class="left">
+<div class="navlbl">Settings</div>
+<section class="card ac" id="stepFiles" hidden style="display:none"><div class="ah"><b data-ic="upload"></b>Choose photo or document</div><div class="ab">
+<div class="tools" id="tools"><button class="g tl" id="camTop" type="button" title="Take a photo with the webcam / phone camera" aria-label="Open camera"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#0ea5e9"/><path fill="#fff" d="M16 13l2-3h12l2 3h5a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3z"/><circle cx="24" cy="24" r="7" fill="#0ea5e9"/><circle cx="24" cy="24" r="4" fill="#fff"/></svg><span>Webcam</span></button><button class="g tl" id="waTop" type="button" title="Get a photo from WhatsApp" aria-label="Get photo from WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#25D366"/><path fill="#fff" d="M16.1 7.2a8.8 8.8 0 0 0-7.5 13.3l-1.2 4.4 4.5-1.2A8.8 8.8 0 1 0 16.1 7.2zm0 1.6a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.6.7.7-2.5-.2-.3a7.2 7.2 0 0 1 6.1-11.1zm-3 3.4c-.2 0-.5.1-.7.4-.3.3-1 .9-1 2.3s1 2.7 1.200 2.900c.1.2 2 3.200 5 4.400 2.400.9 2.900.7 3.400.7.5-.1 1.700-.7 1.900-1.400.2-.7.2-1.200.2-1.400-.1-.1-.3-.2-.6-.3l-2-1c-.3-.1-.5-.1-.7.1l-.9 1.100c-.2.200-.3.200-.6.100-.3-.1-1.200-.4-2.300-1.400-.9-.8-1.400-1.700-1.600-2-.2-.3 0-.5.100-.6l.5-.5c.1-.2.200-.3.300-.5.100-.2 0-.4 0-.5l-.9-2.200c-.2-.6-.5-.5-.7-.5z"/></svg><span>WhatsApp</span></button><button class="g tl" id="qrTop" type="button" title="Scan the QR to send a photo or document from your phone" aria-label="QR scanner for phone files"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#1e293b"/><g fill="none" stroke="#fff" stroke-width="3"><rect x="8" y="8" width="12" height="12" rx="1.5"/><rect x="28" y="8" width="12" height="12" rx="1.5"/><rect x="8" y="28" width="12" height="12" rx="1.5"/></g><g fill="#fff"><rect x="12" y="12" width="4" height="4"/><rect x="32" y="12" width="4" height="4"/><rect x="12" y="32" width="4" height="4"/><rect x="28" y="28" width="5" height="5"/><rect x="35" y="28" width="5" height="5"/><rect x="28" y="35" width="5" height="5"/><rect x="35" y="35" width="5" height="5"/></g></svg><span>QR Scanner</span></button><button class="g tl" id="scanPrinter" type="button" title="Scan from printer" aria-label="Scan from printer"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#8b5cf6"/><rect x="14" y="8" width="20" height="10" rx="1.5" fill="#fff"/><rect x="8" y="17" width="32" height="15" rx="3" fill="#fff"/><rect x="14" y="27" width="20" height="13" rx="1.5" fill="#ddd6fe" stroke="#fff" stroke-width="1.5"/><circle cx="34" cy="22" r="1.8" fill="#8b5cf6"/></svg><span>Scan from Printer</span></button></div><label class="drop" id="drop" for="file"><span class="big" data-ic="upload"></span><b>Choose a file or drop it here</b><span id="fname">JPG, PNG, WEBP, GIF, BMP, AVIF, SVG, HEIC, PDF</span></label>
+<input type="file" id="file" accept="image/*,application/pdf,.pdf,.heic,.heif" multiple hidden></div></section>
+
+<section class="card ac"><div class="ah"><b data-ic="image"></b>Ready-made size</div><div class="ab">
+<label class="l" for="preset">Ready-made size</label>
+<select id="preset"><option value="">Original size</option><option value="413,531">Passport photo 35×45 mm · 3.5×4.5 cm · 1.38×1.77 in (413×531 px)</option><option value="213,213">PAN photo 25×25 mm · 1×1 in (213×213 px)</option><option value="200,230">Exam photo (200×230 px)</option><option value="140,60">Signature (140×60 px)</option><option value="600,600">Square (600×600 px)</option><option value="2480,3508">A4 document 210×297 mm · 8.27×11.69 in (2480×3508 px)</option></select>
+</div></section>
+
+<section class="card ac"><div class="ah"><b data-ic="crop"></b>Dimensions</div><div class="ab">
+<div class="g2"><div><label class="l" for="unit">Dimension unit (px, mm, cm, in, pt)</label><select id="unit"><option value="px">Pixels (px)</option><option value="mm">Millimetres (mm)</option><option value="cm">Centimetres (cm)</option><option value="in">Inches (in)</option><option value="pt">Points (pt)</option></select></div><div><label class="l" for="dpiSel">DPI (print resolution)</label><select id="dpiSel"><option value="72">72 (screen)</option><option value="96">96 (web)</option><option value="150">150 (draft print)</option><option value="200">200</option><option value="300" selected>300 (print)</option><option value="600">600 (high quality)</option><option value="1200">1200 (photo lab)</option><option value="">Custom...</option></select><input id="dpi" type="number" min="30" max="2400" value="300" aria-label="Custom DPI" style="display:none;margin-top:6px"></div></div>
+<div class="g2"><div><label class="l" for="w">Width</label><input id="w" type="number" min="1" step="any" placeholder="auto"></div><div><label class="l" for="h">Height</label><input id="h" type="number" min="1" step="any" placeholder="auto"></div></div>
+<div class="pxbox"><label class="l">Size in pixels (px): type the exact Width &times; Height</label>
+<div class="g2"><div><label class="l" for="pxw">Width (px)</label><input id="pxw" type="number" min="1" max="8000" step="1" inputmode="numeric" placeholder="auto"></div><div><label class="l" for="pxh">Height (px)</label><input id="pxh" type="number" min="1" max="8000" step="1" inputmode="numeric" placeholder="auto"></div></div>
+<div class="row"><button class="g chip" data-px="413,531">413&times;531</button><button class="g chip" data-px="354,472">354&times;472</button><button class="g chip" data-px="200,230">200&times;230</button><button class="g chip" data-px="600,600">600&times;600</button><button class="g chip" data-px="800,800">800&times;800</button><button class="g chip" data-px="1280,720">1280&times;720</button><button class="g chip" data-px="1920,1080">1920&times;1080</button></div>
+<p class="note" id="pxinfo"></p></div>
+<div class="row" style="align-items:center"><button class="g" id="swap" data-ic="rot">Swap</button><label class="chk" style="margin:0"><input type="checkbox" id="lockr">Lock aspect ratio (match photo)</label></div>
+<p class="note">DPI is saved inside JPG and PNG files, so printers and editing software read the correct print size.</p>
+</div></section>
+
+<section class="card ac"><div class="ah"><b data-ic="scan"></b>Fit &amp; format</div><div class="ab">
+<label class="l" for="fit">Fit mode</label>
+<select id="fit"><option value="cover">Crop to fill</option><option value="contain">Fit whole photo</option><option value="stretch">Stretch</option></select>
+<div class="g2"><div><label class="l" for="fmt">Format</label><select id="fmt"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option><option value="pdf">PDF</option></select></div><div><label class="l" for="bg">Background colour</label><input id="bg" type="color" value="#ffffff"></div></div>
+</div></section>
+
+<section class="card ac"><div class="ah"><b data-ic="download"></b>File size</div><div class="ab">
+<label class="l" for="tsize">Maximum file size (KB or MB)</label>
+<div class="g3"><input id="tsize" type="number" min="1" placeholder="e.g. 50"><select id="tunit" aria-label="Unit"><option>KB</option><option>MB</option></select></div>
+<div class="row"><button class="g chip" data-kb="20">20 KB</button><button class="g chip" data-kb="50">50 KB</button><button class="g chip" data-kb="100">100 KB</button><button class="g chip" data-kb="200">200 KB</button><button class="g chip" data-kb="500">500 KB</button><button class="g chip" data-kb="1" data-u="MB">1 MB</button><button class="g chip" data-kb="2" data-u="MB">2 MB</button></div>
+<div class="chk"><input type="checkbox" id="exact" checked><label for="exact">Exact size: make the file exactly the size entered (e.g. 200 KB = 204,800 bytes)</label></div>
+<div class="chk"><input type="checkbox" id="keepdim" checked><label for="keepdim">Keep dimensions, only reduce quality</label></div>
+<div class="chk"><input type="checkbox" id="trans"><label for="trans">Keep background transparent after BG removal (PNG or WEBP)</label></div></div></section>
+
+<section class="card ac" id="cleanCard"><div class="ah"><b data-ic="wand"></b>Smart AI Photo Cleaner</div><div class="ab">
+<div class="clhd"><button id="cauto" data-ic="sparkles" type="button">Auto Clean</button></div>
+<div class="seg" id="cseg"><button data-cm="orig" class="on">Original</button><button data-cm="auto">Auto</button><button data-cm="doc">Document</button><button data-cm="bw">B&amp;W</button></div>
+<div class="sl"><span>Brightness</span><input type="range" id="c_br" min="-60" max="60" value="0"><output>0</output></div>
+<div class="sl"><span>Contrast</span><input type="range" id="c_ct" min="-40" max="60" value="0"><output>0</output></div>
+<div class="sl"><span>Saturation</span><input type="range" id="c_sa" min="-100" max="100" value="0"><output>0</output></div>
+<div class="sl"><span>Sharpness</span><input type="range" id="c_sp" min="0" max="100" value="0"><output>0</output></div>
+<div class="sl"><span>Denoise</span><input type="range" id="c_dn" min="0" max="100" value="0"><output>0</output></div>
+<div class="sl"><span>Remove shadow</span><input type="range" id="c_sh" min="0" max="100" value="0"><output>0</output></div>
+<div class="sl"><span>Whiten background</span><input type="range" id="c_wb" min="0" max="100" value="0"><output>0</output></div>
+<p class="note">Auto Clean looks at the photo and decides whether to apply Document or Photo cleaning. Everything happens on your device.</p>
+</div></section>
+
+<section class="card ac"><div class="ah"><b data-ic="wand"></b>Signature image</div><div class="ab">
+<label class="l" for="sigfile">Signature image</label><input type="file" id="sigfile" accept="image/*">
+<label class="l">Or draw your signature here</label>
+<canvas id="pad" class="pad" width="600" height="200"></canvas>
+<div class="row"><button class="g" id="padclear" data-ic="undo">Clear</button><button class="g" id="sigremove" data-ic="trash">Remove</button></div>
+</div></section>
+
+<section class="card ac"><div class="ah"><b data-ic="eye"></b>Signature placement</div><div class="ab">
+<div class="g2"><div><label class="l" for="sigmode">Placement</label><select id="sigmode"><option value="strip">In a strip below</option><option value="overlay">On the photo</option></select></div><div><label class="l" for="salign">Position</label><select id="salign"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select></div></div>
+<label class="l" for="ssize">Signature size: <span id="sv">40</span>%</label><input type="range" id="ssize" min="10" max="90" value="40">
+<label class="l" for="stext">Text below (name or date)</label><input id="stext" placeholder="e.g. Ramesh Kumar, 02/11/2026">
+<div class="chk"><input type="checkbox" id="sigclean" checked><label for="sigclean">Remove white background of signature</label></div></div></section>
+</div>
+
+<div>
+<div class="pair">
+<section class="card empty-on" id="wsCrop"><h2 style="flex-wrap:wrap"><span class="hb" data-ic="crop"></span>Crop Preview<span class="aib"><small>BG REMOVE AI</small><button class="ai pro" id="aiPro" data-ic="sparkles">AI Pro</button><button class="ai loc" id="aiLoc" data-ic="wand">AI Local</button></span><button type="button" class="g" id="chgFile" data-ic="upload" style="margin-left:8px">Change file</button></h2>
+<p class="note" id="upmsg" role="status" aria-live="polite" hidden></p>
+<div class="empc" id="empC"><svg class="empty-art" viewBox="0 0 220 150" aria-hidden="true"><ellipse class="ea-sh" cx="110" cy="134" rx="54" ry="7"/><path class="ea-s" d="M58 112C40 112 36 86 54 80C54 56 84 48 98 64C108 42 146 46 150 74C176 76 176 112 150 112Z"/><circle class="ea-b" cx="106" cy="88" r="25"/><path class="ea-a" d="M106 100V77M96 86l10-10 10 10"/><circle cx="42" cy="50" r="5" fill="#22a06b"/><circle cx="160" cy="46" r="6" fill="#f59e0b"/></svg><div class="empty-drag"><b class="dd-idle">Drag &amp; drop an image or PDF here</b><b class="dd-on">Drop it to add the file</b></div><div class="empty-or">or choose how to add your file:</div><div class="empty-actions"><button type="button" class="g ea" data-fwd="file"><span class="aico" data-ic="image"></span><b>Choose files</b></button><button type="button" class="g ea" data-fwd="qrTop"><span class="aico" data-src="qrTop"></span><b>Scan QR</b></button><button type="button" class="g ea" data-fwd="waTop"><span class="aico" data-src="waTop"></span><b>WhatsApp</b></button><button type="button" class="g ea" data-fwd="camTop"><span class="aico" data-src="camTop"></span><b>Webcam</b></button><button type="button" class="g ea" data-fwd="scanPrinter"><span class="aico" data-src="scanPrinter"></span><b>Printer</b></button></div></div>
+<div class="stagebox"><div class="sbar"><span class="dot"></span>SMART CROP<span class="c" id="conf">Choose a photo</span></div>
+<canvas id="stage"></canvas>
+<div class="row"><div style="flex:1;min-width:220px"><label class="l" for="ctool" style="margin-top:0;color:#94a3b8">Crop type</label><select id="ctool"><optgroup label="Free crop"><option value="corner">4 corners (straighten tilted document)</option><option value="rect">Free rectangle</option></optgroup><optgroup label="Fixed ratio"><option value="lock">Output size ratio</option><option value="sq">Square 1:1</option><option value="r:35:45">Passport 35:45</option><option value="r:3:4">Portrait 3:4</option><option value="r:4:3">Landscape 4:3</option><option value="r:2:3">Portrait 2:3</option><option value="r:16:9">Wide 16:9</option><option value="r:85.6:54">ID / ATM card</option><option value="r:210:297">A4 page</option></optgroup></select></div></div>
+<div class="row"><div class="seg" id="mseg" style="flex:1;min-width:230px"><button data-md="doc" class="on" data-ic="scan">Document / ID</button><button data-md="face" data-ic="user">Passport face</button></div></div>
+<div class="row"><button id="auto" data-ic="sparkles">Auto Crop</button><button id="go" data-ic="crop">Crop</button><button class="g" id="rot" data-ic="rot">Rotate</button><button class="g" id="rst" data-ic="undo">Reset</button>
+<label class="chk" style="margin:0 0 0 auto"><input type="checkbox" id="aon" checked>Auto on load</label></div></div>
+<p class="note">Drag the round corner points with your finger or mouse to adjust. Auto crop is not guaranteed to be 100% accurate; it works best on a clean background.</p></section>
+
+<section class="card" id="pvCard"><h2><span class="hb" data-ic="eye"></span>Preview &amp; download</h2>
+<div class="pvbox"><div class="pvbar"><span class="dot"></span>PREVIEW</div><div class="stats4"><div class="stat"><small>Original file</small><b id="s1">-</b></div><div class="stat"><small>New file</small><b id="s2">-</b></div><div class="stat"><small>New size</small><b id="s3">-</b></div><div class="stat"><small>Format</small><b id="s4">-</b></div></div><div class="stage2" id="stage2"><div class="empty">No photo yet. Choose a file first.</div></div></div>
+<div class="warn" id="warn"></div>
+<div class="stats"><div class="stat" style="grid-column:1/-1"><small>File size in all units</small><b id="s6" style="font-size:13px">-</b></div>
+<div class="stat" style="grid-column:1/-1"><small>Physical size at the chosen DPI</small><b id="s5" style="font-size:13px">-</b></div></div>
+<button id="dl" disabled data-ic="download" style="width:100%;padding:14px;font-size:16px">Download file</button></section>
+</div>
+</div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const IC={wand:'<path d="m15 4 5 5L9 20H4v-5z"/><path d="m13 6 5 5"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',crop:'<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',sparkles:'<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17v4M17 19h4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',trash:'<path d="M3 6h18"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',rot:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'};
+function icons(r){(r||document).querySelectorAll('[data-ic]').forEach(e=>{if(e.querySelector('svg.i'))return;e.insertAdjacentHTML('afterbegin','<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[e.dataset.ic]+'</svg>')})}
+icons();
+document.querySelectorAll('.ah').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
+const notes=['QR Scanner: print the QR, the customer scans it and sends Passport Photos, ID Cards or Documents from the phone. Everything arrives in the tray at the bottom and opens in the cropper.','AI Pro uses the PC background server (Start_BG_Server.bat) when it is running; otherwise it asks for a remove.bg key.','BG REMOVE AI: crop first, then press AI Local. Pick the new background colour in Size & format.','Change the size in px, mm, cm or inches with any DPI.','In Smart Cleaner press Auto Clean and brightness, shadow and noise are fixed automatically.','Choose a photo or document. JPG, PNG, WEBP, GIF, BMP and AVIF are supported.','Auto Crop finds the corners itself. Drag the corners to adjust, then press Crop.','For passport photos choose Passport face and the face is centred automatically.','Enter the size in KB or MB and the tool adjusts quality automatically.','The signature is merged into the photo pixels, not added as a separate file.','Sign with a black pen on white paper and take a clear photo.','Everything runs on your phone or computer. Nothing is uploaded.','Browsers cannot open HEIC photos. Convert to JPG first.'];
+$('notes').innerHTML=notes.concat(notes).map(t=>'<li><span class="hb" style="width:24px;height:24px;font-size:13px;flex:none">!</span>'+t+'</li>').join('');
+let ctool='corner',base=null,work=null,pts=[],mode='doc',rawSig=null,sig=null,blob=null,fname='photo',tk=0,timer,drag=-1,view={s:1,x:0,y:0};
+const fmtKB=b=>b>=1048576?(b/1048576).toFixed(2)+' MB':(b/1024).toFixed(1)+' KB';
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3400)}
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function load(f){
+ if(!f)return;fname=f.name.replace(/\.[^.]+$/,'')||'photo';
+ const i=new Image();i.onload=()=>{const k=Math.min(1,3200/Math.max(i.naturalWidth,i.naturalHeight));base=cv(Math.round(i.naturalWidth*k),Math.round(i.naturalHeight*k));base.getContext('2d').drawImage(i,0,0,base.width,base.height);
+  work=base;full();$('fname').textContent=f.name;$('s1').textContent=fmtKB(f.size);if($('aon').checked)auto();else{draw();run()}};
+ i.onerror=()=>toast('This file could not be opened. If it is HEIC, convert it to JPG first.');i.src=URL.createObjectURL(f)}
+const full=()=>{pts=[[0,0],[work.width,0],[work.width,work.height],[0,work.height]];if(ctool!='corner')toRect()};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('on')};$('drop').ondragleave=()=>$('drop').classList.remove('on');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('on');const fl=[...e.dataTransfer.files];if(window.__studioPick)window.__studioPick(fl);else load(fl[0])};
+$('file').onchange=e=>{const fl=[...e.target.files];e.target.value='';if(!fl.length)return;if(window.__studioPick)window.__studioPick(fl);else load(fl[0])};
+// ---- smart crop
+function homography(d,s){const A=[],b=[];for(let i=0;i<4;i++){const[u,v]=d[i],[x,y]=s[i];A.push([u,v,1,0,0,0,-u*x,-v*x]);b.push(x);A.push([0,0,0,u,v,1,-u*y,-v*y]);b.push(y)}
+ for(let i=0;i<8;i++){let m=i;for(let r=i+1;r<8;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];for(let r=i+1;r<8;r++){const f=A[r][i]/A[i][i];for(let c=i;c<8;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}
+ const h=Array(8);for(let i=7;i>=0;i--){let t=b[i];for(let c=i+1;c<8;c++)t-=A[i][c]*h[c];h[i]=t/A[i][i]}return h}
+function warp(src,P){const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);const W=Math.max(8,Math.round(Math.max(d(P[0],P[1]),d(P[3],P[2])))),H=Math.max(8,Math.round(Math.max(d(P[0],P[3]),d(P[1],P[2]))));
+ const h=homography([[0,0],[W,0],[W,H],[0,H]],P),sw=src.width,sh=src.height,sd=src.getContext('2d').getImageData(0,0,sw,sh).data,o=cv(W,H),oc=o.getContext('2d'),od=oc.createImageData(W,H),dd=od.data;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const z=h[6]*x+h[7]*y+1,sx=(h[0]*x+h[1]*y+h[2])/z,sy=(h[3]*x+h[4]*y+h[5])/z,x0=Math.floor(sx),y0=Math.floor(sy),i=(y*W+x)*4;dd[i+3]=255;
+  if(x0<0||y0<0||x0>=sw-1||y0>=sh-1){dd[i]=dd[i+1]=dd[i+2]=255;continue}
+  const fx=sx-x0,fy=sy-y0,p=(y0*sw+x0)*4,q=p+sw*4;for(let c=0;c<4;c++)dd[i+c]=(sd[p+c]*(1-fx)+sd[p+4+c]*fx)*(1-fy)+(sd[q+c]*(1-fx)+sd[q+4+c]*fx)*fy}
+ oc.putImageData(od,0,0);return o}
+function otsu(h,n){let sum=0;for(let i=0;i<h.length;i++)sum+=i*h[i];let sb=0,wb=0,best=0,th=0;for(let t=0;t<h.length;t++){wb+=h[t];if(!wb)continue;const wf=n-wb;if(!wf)break;sb+=t*h[t];const mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)*(mb-mf);if(v>best){best=v;th=t}}return th}
+function biggest(m,w,h,val){const n=w*h,lab=new Int32Array(n),q=new Int32Array(n);let bs=0,bid=0,id=0;
+ for(let s=0;s<n;s++){if(m[s]!==val||lab[s])continue;id++;let qh=0,qt=0;q[qt++]=s;lab[s]=id;while(qh<qt){const p=q[qh++],x=p%w,y=(p/w)|0;
+  if(x>0&&m[p-1]===val&&!lab[p-1]){lab[p-1]=id;q[qt++]=p-1}if(x<w-1&&m[p+1]===val&&!lab[p+1]){lab[p+1]=id;q[qt++]=p+1}
+  if(y>0&&m[p-w]===val&&!lab[p-w]){lab[p-w]=id;q[qt++]=p-w}if(y<h-1&&m[p+w]===val&&!lab[p+w]){lab[p+w]=id;q[qt++]=p+w}}
+  if(qt>bs){bs=qt;bid=id}}return{lab,bid,bs}}
+function small(c,mx){const k=Math.min(1,mx/Math.max(c.width,c.height)),w=Math.round(c.width*k),h=Math.round(c.height*k),t=cv(w,h);t.getContext('2d').drawImage(c,0,0,w,h);return{d:t.getContext('2d').getImageData(0,0,w,h).data,w,h,k}}
+function quadFrom(lab,bid,w,h,k){let tl=[0,0,1e9],br=[0,0,-1e9],tr=[0,0,-1e9],bl=[0,0,1e9];
+ for(let p=0;p<w*h;p++){if(lab[p]!==bid)continue;const x=p%w,y=(p/w)|0,a=x+y,b=x-y;if(a<tl[2])tl=[x,y,a];if(a>br[2])br=[x,y,a];if(b>tr[2])tr=[x,y,b];if(b<bl[2])bl=[x,y,b]}
+ return[tl,tr,br,bl].map(v=>[v[0]/k,v[1]/k])}
+const area=P=>{let a=0;for(let i=0;i<4;i++){const p=P[i],q=P[(i+1)%4];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a)/2};
+function detectDoc(c){
+ const{d,w,h,k}=small(c,360),n=w*h;
+ // background colour = average of the border pixels
+ let r=0,g=0,b=0,cnt=0;const bp=(x,y)=>{const i=(y*w+x)*4;r+=d[i];g+=d[i+1];b+=d[i+2];cnt++};
+ for(let x=0;x<w;x++){bp(x,0);bp(x,h-1)}for(let y=0;y<h;y++){bp(0,y);bp(w-1,y)}r/=cnt;g/=cnt;b/=cnt;
+ const dist=new Uint16Array(n),hist=new Uint32Array(766);
+ for(let i=0;i<n;i++){const v=Math.abs(d[i*4]-r)+Math.abs(d[i*4+1]-g)+Math.abs(d[i*4+2]-b);dist[i]=v;hist[v]++}
+ const th=Math.max(40,otsu(hist,n)),m=new Uint8Array(n);for(let i=0;i<n;i++)m[i]=dist[i]>th?1:0;
+ const{lab,bid,bs}=biggest(m,w,h,1);if(bs<n*.06)return null;
+ const P=quadFrom(lab,bid,w,h,k),fill=bs/(area(P)*k*k||1);
+ if(area(P)<c.width*c.height*.06)return null;
+ // if the corner quad is a poor fit (blobby shape), fall back to a clean bounding rectangle
+ if(fill<.8){let x0=w,y0=h,x1=0,y1=0;for(let p=0;p<n;p++)if(lab[p]===bid){const x=p%w,y=(p/w)|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  return{P:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(v=>[v[0]/k,v[1]/k]),conf:Math.round(fill*100)}}
+ return{P,conf:Math.min(99,Math.round(fill*100))}}
+async function detectFace(c){
+ if('FaceDetector' in window){try{const f=await new FaceDetector({fastMode:false,maxDetectedFaces:5}).detect(c);if(f.length){const o=f.sort((a,b)=>b.boundingBox.width-a.boundingBox.width)[0].boundingBox;return{x:o.x,y:o.y,w:o.width,h:o.height,conf:95}}}catch(e){}}
+ // fallback: biggest skin-coloured blob
+ const{d,w,h,k}=small(c,200),n=w*h,m=new Uint8Array(n);
+ for(let i=0;i<n;i++){const R=d[i*4],G=d[i*4+1],B=d[i*4+2],Cb=128-.169*R-.331*G+.5*B,Cr=128+.5*R-.419*G-.081*B;m[i]=(Cb>77&&Cb<127&&Cr>133&&Cr<173&&R>60)?1:0}
+ const{lab,bid,bs}=biggest(m,w,h,1);if(bs<n*.015)return null;
+ let x0=w,y0=h,x1=0,y1=0;for(let p=0;p<n;p++)if(lab[p]===bid){const x=p%w,y=(p/w)|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ return{x:x0/k,y:y0/k,w:(x1-x0)/k,h:(y1-y0)/k,conf:70}}
+async function auto(){
+ if(!work)return;$('conf').textContent='Detecting...';await new Promise(r=>setTimeout(r,30));
+ if(mode=='doc'){const r=detectDoc(work);if(r){pts=r.P;$('conf').textContent='Document found, confidence '+r.conf+'%'}else{full();$('conf').textContent='Edges not found, set the corners manually'}}
+ else{const f=await detectFace(work);if(f){const wi=+$('w').value,hi=+$('h').value,a=wi&&hi?wi/hi:35/45,W=work.width,H=work.height;
+   const cx=f.x+f.w/2,cy=f.y+f.h/2+f.h*.12;let ch=Math.max(f.h*2.5,f.w*1.9/a),cw=ch*a;const k=Math.min(1,W/cw,H/ch);cw*=k;ch*=k;
+   const rx=Math.max(0,Math.min(W-cw,cx-cw/2)),ry=Math.max(0,Math.min(H-ch,cy-ch/2));pts=[[rx,ry],[rx+cw,ry],[rx+cw,ry+ch],[rx,ry+ch]];$('conf').textContent='Face found, confidence '+f.conf+'%'}
+  else{full();$('conf').textContent='Face not found, set the corners manually'}}
+ if(ctool!='corner')toRect();draw();run()}
+let autoDone=0;
+function lay(){const c=$('stage'),r=c.getBoundingClientRect();c.width=Math.round(r.width*devicePixelRatio);c.height=Math.round(r.height*devicePixelRatio);
+ const s=Math.min(c.width/work.width,c.height/work.height)*.94;view={s,x:(c.width-work.width*s)/2,y:(c.height-work.height*s)/2}}
+function draw(){const c=$('stage');if(!work){c.getContext('2d').clearRect(0,0,c.width,c.height);return}lay();const g=c.getContext('2d'),{s,x,y}=view;g.clearRect(0,0,c.width,c.height);
+ g.drawImage(work,x,y,work.width*s,work.height*s);const P=pts.map(p=>[x+p[0]*s,y+p[1]*s]);
+ g.save();g.fillStyle='rgba(8,12,28,.62)';g.beginPath();g.rect(x,y,work.width*s,work.height*s);g.moveTo(P[0][0],P[0][1]);P.slice(1).forEach(p=>g.lineTo(p[0],p[1]));g.closePath();g.fill('evenodd');g.restore();
+ g.lineWidth=2.5*devicePixelRatio;g.strokeStyle='#2dd4bf';g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke();
+ P.forEach(p=>{g.beginPath();g.arc(p[0],p[1],9*devicePixelRatio,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=3*devicePixelRatio;g.strokeStyle='#6366f1';g.stroke()})}
+const ptr=e=>{const r=$('stage').getBoundingClientRect(),k=$('stage').width/r.width;return[((e.clientX-r.left)*k-view.x)/view.s,((e.clientY-r.top)*k-view.y)/view.s]};
+$('stage').onpointerdown=e=>{if(!work)return;const[px,py]=ptr(e);let b=1e9;drag=-1;pts.forEach((p,i)=>{const d=Math.hypot(p[0]-px,p[1]-py)*view.s/devicePixelRatio;if(d<b&&d<34){b=d;drag=i}});if(drag<0&&isRect()&&inRect(px,py)){drag=9;mv=[px,py,pts.map(p=>p.slice())]}if(drag>=0)$('stage').setPointerCapture(e.pointerId)};
+$('stage').onpointermove=e=>{if(drag<0)return;const[px,py]=ptr(e),W=work.width,H=work.height,cl=(v,m)=>Math.max(0,Math.min(m,v));
+ if(drag==9){let dx=px-mv[0],dy=py-mv[1];const xs=mv[2].map(p=>p[0]),ys=mv[2].map(p=>p[1]);dx=Math.max(-Math.min(...xs),Math.min(W-Math.max(...xs),dx));dy=Math.max(-Math.min(...ys),Math.min(H-Math.max(...ys),dy));pts=mv[2].map(p=>[p[0]+dx,p[1]+dy])}
+ else if(!isRect())pts[drag]=[cl(px,W),cl(py,H)];
+ else{const o=pts[(drag+2)%4],a=ratio();let x=cl(px,W),y=cl(py,H),w=Math.abs(x-o[0]),h=Math.abs(y-o[1]);
+  if(a){if(w/Math.max(h,1e-6)>a)h=w/a;else w=h*a;const sx=x>=o[0]?1:-1,sy=y>=o[1]?1:-1,mx=sx>0?W-o[0]:o[0],my=sy>0?H-o[1]:o[1],k=Math.min(1,mx/Math.max(w,1e-6),my/Math.max(h,1e-6));w*=k;h*=k;x=o[0]+sx*w;y=o[1]+sy*h}
+  const x0=Math.min(o[0],x),x1=Math.max(o[0],x),y0=Math.min(o[1],y),y1=Math.max(o[1],y);pts=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];const f=pts.findIndex(p=>Math.abs(p[0]-x)<1e-6&&Math.abs(p[1]-y)<1e-6);if(f>=0)drag=f}
+ draw()};
+$('stage').onpointerup=()=>{drag=-1};
+addEventListener('resize',()=>work&&draw());
+const isRect=()=>ctool!='corner';let mv=null;
+function ratio(){if(ctool=='lock'){const a=+$('w').value,b=+$('h').value;return a&&b?a/b:35/45}if(ctool=='sq')return 1;if(ctool[0]=='r'){const p=ctool.split(':');return p[1]/p[2]}return 0}
+function toRect(){if(!work)return;let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));const a=ratio();
+ if(a){const cx=(x0+x1)/2,cy=(y0+y1)/2;let w=Math.max(x1-x0,8),h=Math.max(y1-y0,8);if(w/h>a)w=h*a;else h=w/a;const k=Math.min(1,work.width/w,work.height/h);w*=k;h*=k;x0=Math.max(0,Math.min(work.width-w,cx-w/2));y0=Math.max(0,Math.min(work.height-h,cy-h/2));x1=x0+w;y1=y0+h}
+ pts=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]}
+function inRect(x,y){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);return x>Math.min(...xs)&&x<Math.max(...xs)&&y>Math.min(...ys)&&y<Math.max(...ys)}
+$('ctool').onchange=e=>{ctool=e.target.value;if(work){if(isRect())toRect();draw()}};
+// ---- DPI (saved inside the file)
+const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+async function setDpi(b,fmt,dpi){const u=new Uint8Array(await b.arrayBuffer());
+ if(fmt=='jpg'){if(u[0]==0xFF&&u[1]==0xD8&&u[2]==0xFF&&u[3]==0xE0&&u[6]==0x4A){u[13]=1;u[14]=dpi>>8;u[15]=dpi&255;u[16]=dpi>>8;u[17]=dpi&255}return new Blob([u],{type:'image/jpeg'})}
+ const ppm=Math.round(dpi/0.0254),ch=new Uint8Array(21),dv=new DataView(ch.buffer);dv.setUint32(0,9);ch.set([0x70,0x48,0x59,0x73],4);dv.setUint32(8,ppm);dv.setUint32(12,ppm);ch[16]=1;dv.setUint32(17,crc32(ch.subarray(4,17)));
+ const o=new Uint8Array(u.length+21);o.set(u.subarray(0,33));o.set(ch,33);o.set(u.subarray(33),54);return new Blob([o],{type:'image/png'})}
+$('dpiSel').onchange=()=>{const v=$('dpiSel').value;if(v){$('dpi').value=v;$('dpi').style.display='none'}else{$('dpi').style.display='block';$('dpi').focus()}run()};
+// ---- language (Google Translate widget, same approach as the passport tool)
+const LNG='as,bn,doi,gu,hi,kn,kok,mai,ml,mr,ne,or,pa,sa,sd,ta,te,ur,ar,es,fr';let gtLoaded=0;
+window.googleTranslateElementInit=()=>{new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:LNG,autoDisplay:false},'google_translate_element')};
+function loadGT(){if(gtLoaded)return;gtLoaded=1;const s=document.createElement('script');s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';s.onerror=()=>{gtLoaded=0;toast('Translation could not load. It needs internet and works when you download this file and open it on your computer.')};document.head.appendChild(s)}
+function setLang(l){try{localStorage.setItem('lang',l)}catch(e){}if(l!='en')loadGT();let n=0;const t=()=>{const c=document.querySelector('.goog-te-combo');if(c){c.value=l=='en'?'':l;c.dispatchEvent(new Event('change'))}else if(gtLoaded&&n++<24)setTimeout(t,250)};t()}
+$('lang').onchange=e=>setLang(e.target.value);
+try{const l=localStorage.getItem('lang');if(l&&l!='en'){$('lang').value=l;setLang(l)}}catch(e){}
+// ---- background remove (AI Local / AI Pro / offline quick)
+function quickCut(src){
+ const k=Math.min(1,420/Math.max(src.width,src.height)),w=Math.round(src.width*k),h=Math.round(src.height*k),t=cv(w,h),tg=t.getContext('2d');tg.drawImage(src,0,0,w,h);
+ const d=tg.getImageData(0,0,w,h).data,n=w*h,bp=[];
+ for(let x=0;x<w;x++){bp.push(x);bp.push((h-1)*w+x)}for(let y=0;y<h;y++){bp.push(y*w);bp.push(y*w+w-1)}
+ let C=[bp[0],bp[Math.floor(bp.length/3)],bp[Math.floor(bp.length*2/3)]].map(p=>[d[p*4],d[p*4+1],d[p*4+2]]);
+ for(let it=0;it<6;it++){const S=C.map(()=>[0,0,0,0]);bp.forEach(p=>{let b=0,bd=1e9;C.forEach((c,j)=>{const e=(d[p*4]-c[0])**2+(d[p*4+1]-c[1])**2+(d[p*4+2]-c[2])**2;if(e<bd){bd=e;b=j}});const s=S[b];s[0]+=d[p*4];s[1]+=d[p*4+1];s[2]+=d[p*4+2];s[3]++});C=C.map((c,j)=>S[j][3]?[S[j][0]/S[j][3],S[j][1]/S[j][3],S[j][2]/S[j][3]]:c)}
+ const dist=new Float32Array(n),hist=new Uint32Array(443);
+ for(let i=0;i<n;i++){let bd=1e9;for(const c of C){const e=Math.hypot(d[i*4]-c[0],d[i*4+1]-c[1],d[i*4+2]-c[2]);if(e<bd)bd=e}dist[i]=bd;hist[Math.min(442,Math.round(bd))]++}
+ const th=Math.max(22,otsu(hist,n)*.7),bgm=new Uint8Array(n),q=new Int32Array(n);let qh=0,qt=0;
+ bp.forEach(p=>{if(dist[p]<=th&&!bgm[p]){bgm[p]=1;q[qt++]=p}});
+ while(qh<qt){const p=q[qh++],x=p%w,y=(p/w)|0;[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].forEach(([a,b])=>{if(a<0||b<0||a>=w||b>=h)return;const r=b*w+a;if(!bgm[r]&&dist[r]<=th){bgm[r]=1;q[qt++]=r}})}
+ const fg=new Uint8Array(n);for(let i=0;i<n;i++)fg[i]=bgm[i]?0:1;
+ const{lab,bid,bs}=biggest(fg,w,h,1);if(bs<n*.04||bs>n*.97)return null;
+ const m=cv(w,h),mg=m.getContext('2d'),mi=mg.createImageData(w,h);for(let i=0;i<n;i++){mi.data[i*4]=mi.data[i*4+1]=mi.data[i*4+2]=255;mi.data[i*4+3]=lab[i]===bid?255:0}mg.putImageData(mi,0,0);
+ const out=cv(src.width,src.height),og=out.getContext('2d');og.drawImage(src,0,0);
+ const up=cv(src.width,src.height),ug=up.getContext('2d');ug.imageSmoothingQuality='high';if('filter' in ug)ug.filter='blur('+Math.max(1,Math.round(1.2/k))+'px)';ug.drawImage(m,0,0,src.width,src.height);
+ og.globalCompositeOperation='destination-in';og.drawImage(up,0,0);og.globalCompositeOperation='source-over';return out}
+const busy=(on,m)=>{['aiPro','aiLoc'].forEach(i=>$(i).classList.toggle('busy',on));if(m)$('conf').textContent=m};
+function setCut(c,msg){work=c;full();draw();run();toast(msg)}
+$('aiLoc').onclick=async()=>{if(!work){toast('Choose a photo first.');return}busy(1,'Loading AI model...');let res=null;
+ try{const mod=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.6/+esm'),rm=mod.default||mod.removeBackground,out=await (async(b,o)=>{try{return await rm(b,o)}catch(e){console.warn('isnet failed, using isnet_fp16:',e);return await rm(b,Object.assign({},o,{model:'isnet_fp16'}))}})(await toBlob(work,'image/png'),{model:'isnet',progress:(k,c,t)=>{if(t)$('conf').textContent='AI model '+Math.round(c/t*100)+'%'}});res=await createImageBitmap(out)}catch(e){res=null}
+ if(res){const c=cv(res.width,res.height);c.getContext('2d').drawImage(res,0,0);setCut(c,'Background removed with AI')}
+ else{const q=quickCut(work);if(q)setCut(q,'The AI model is blocked here, so the offline quick remover was used. Download the file and open it locally for full AI.');else toast('The background is not uniform, no edge found.')}
+ busy(0,'Ready')};
+$('aiPro').onclick=async()=>{if(!work){toast('Choose a photo first.');return}let key='';try{key=localStorage.getItem('rbk')||''}catch(e){}
+ if(!key){try{key=(prompt('Enter your remove.bg API key (saved only in this browser):')||'').trim()}catch(e){}if(!key){toast('An API key is required. Or press AI Local.');return}try{localStorage.setItem('rbk',key)}catch(e){}}
+ busy(1,'Removing background with remove.bg...');
+ try{const fd=new FormData();fd.append('image_file',await toBlob(work,'image/png'),'p.png');fd.append('size','auto');const r=await fetch('https://api.remove.bg/v1.0/removebg',{method:'POST',headers:{'X-Api-Key':key},body:fd});if(!r.ok){if(r.status==401||r.status==403)try{localStorage.removeItem('rbk')}catch(e){}throw 0}
+  const bm=await createImageBitmap(await r.blob()),c=cv(bm.width,bm.height);c.getContext('2d').drawImage(bm,0,0);setCut(c,'Background removed with remove.bg')}
+ catch(e){toast('AI Pro failed (key or internet). Outside requests are blocked in this published page; download the file and open it locally, or press AI Local.')}
+ busy(0,'Ready')};
+// ---- smart photo cleaner
+const CL={mode:'orig',br:0,ct:0,sa:0,sp:0,dn:0,sh:0,wb:0},CK=['br','ct','sa','sp','dn','sh','wb'],PRE={orig:[0,0,0,0,0,0,0],auto:[0,12,10,35,25,0,0],doc:[0,25,0,40,15,70,70],bw:[0,35,0,45,15,70,80]};let cl=null;
+function setCM(m){CL.mode=m;CK.forEach((k,i)=>{CL[k]=PRE[m][i];$('c_'+k).value=CL[k];$('c_'+k).nextElementSibling.textContent=CL[k]});[...$('cseg').children].forEach(b=>b.classList.toggle('on',b.dataset.cm==m));if(work)run()}
+$('cseg').onclick=e=>{const b=e.target.closest('button');if(b)setCM(b.dataset.cm)};
+CK.forEach(k=>$('c_'+k).oninput=e=>{CL[k]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value;if(CL.mode=='orig'||CL.mode!='custom'&&false)CL.mode='custom';[...$('cseg').children].forEach(b=>b.classList.toggle('on',b.dataset.cm==CL.mode));queue()});
+$('cauto').onclick=()=>{if(!work){toast('Choose a photo first.');return}const{d}=small(work,64);let L=0,X=0;const n=d.length/4;for(let i=0;i<d.length;i+=4){L+=(d[i]+d[i+1]+d[i+2])/3;X+=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])}L/=n;X/=n;const doc=L>150&&X<45;setCM(doc?'doc':'auto');toast(doc?'Looks like a document, Document cleaning applied':'Looks like a photo, Auto cleaning applied')};
+function getSrc(){const k=JSON.stringify(CL);if(cl&&cl.w===work&&cl.k===k)return cl.c;const c=clean(work);cl={w:work,k,c};return c}
+function clean(src){const s=CL;if(s.mode=='orig'||(s.mode=='custom'&&!s.br&&!s.ct&&!s.sa&&!s.sp&&!s.dn&&!s.sh&&!s.wb))return src;
+ const w=src.width,h=src.height,o=cv(w,h),g=o.getContext('2d');g.drawImage(src,0,0);const id=g.getImageData(0,0,w,h),d=id.data;let bg=null,bl=null,lo=0,sc=1;
+ if(s.sh>0){const gw=64,gh=Math.max(4,Math.round(64*h/w)),t=cv(gw,gh),tg=t.getContext('2d');tg.drawImage(src,0,0,gw,gh);const td=tg.getImageData(0,0,gw,gh),a=td.data,b=new Uint8ClampedArray(a.length);
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)for(let c=0;c<3;c++){let m=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const yy=Math.min(gh-1,Math.max(0,y+dy)),xx=Math.min(gw-1,Math.max(0,x+dx));m=Math.max(m,a[(yy*gw+xx)*4+c])}b[(y*gw+x)*4+c]=m;b[(y*gw+x)*4+3]=255}
+  td.data.set(b);tg.putImageData(td,0,0);const up=cv(w,h),ug=up.getContext('2d');ug.imageSmoothingQuality='high';ug.drawImage(t,0,0,w,h);bg=ug.getImageData(0,0,w,h).data}
+ if(s.dn>0||s.sp>0){const t=cv(w,h),tg=t.getContext('2d');if('filter' in tg){tg.drawImage(src,0,0);tg.filter='blur(1.4px)';tg.drawImage(src,0,0);bl=tg.getImageData(0,0,w,h).data}}
+ if(s.mode!='custom'){const sm=small(src,128).d,hs=new Uint32Array(256),N=sm.length/4;for(let i=0;i<sm.length;i+=4)hs[Math.round(.299*sm[i]+.587*sm[i+1]+.114*sm[i+2])]++;let a=0,b=0,hi=255;while(lo<254&&(a+=hs[lo])<N*.01)lo++;while(hi>1&&(b+=hs[hi])<N*.01)hi--;if(hi-lo<40){lo=0;hi=255}sc=255/(hi-lo)}
+ const kS=s.sh/100,ct=1+s.ct/100,sa=1+s.sa/100,dn=s.dn/100,sp=s.sp/100*1.5,wb=s.wb/100,bw=s.mode=='bw';
+ for(let i=0;i<d.length;i+=4){
+  for(let c=0;c<3;c++){let v=d[i+c];if(bg)v=v*(1-kS)+Math.min(255,v/Math.max(bg[i+c],30)*255)*kS;
+   if(bl){const e=Math.min(1,Math.abs(v-bl[i+c])/28);if(dn)v+=(bl[i+c]-v)*dn*(1-e);if(sp)v+=(v-bl[i+c])*sp}
+   v=(v-lo)*sc;d[i+c]=(v-128)*ct+128+s.br*2}
+  const L=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+  if(bw){d[i]=d[i+1]=d[i+2]=L}else if(sa!=1){for(let c=0;c<3;c++)d[i+c]=L+(d[i+c]-L)*sa}
+  if(wb){const t=Math.max(0,Math.min(1,(L-150)/80))*wb;for(let c=0;c<3;c++)d[i+c]+=(255-d[i+c])*t}}
+ g.putImageData(id,0,0);return o}
+$('auto').onclick=auto;
+$('go').onclick=()=>{if(!work)return;if(area(pts)<64){toast('Corners are too close together.');return}work=warp(work,pts);full();draw();run();toast('Cropped')};
+$('rot').onclick=()=>{if(!work)return;const o=cv(work.height,work.width),g=o.getContext('2d');g.translate(o.width,0);g.rotate(Math.PI/2);g.drawImage(work,0,0);work=o;full();draw();run()};
+$('rst').onclick=()=>{if(!base)return;work=base;full();draw();run()};
+$('mseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.md;[...$('mseg').children].forEach(x=>x.classList.toggle('on',x==b));if(work)auto()};
+let pu='px';const ppu=(u,d)=>u=='px'?1:u=='mm'?d/25.4:u=='cm'?d/2.54:u=='pt'?d/72:d,rd=(v,u)=>u=='px'?Math.round(v):Math.round(v*100)/100;
+$('unit').onchange=()=>{const d=+$('dpi').value||300,nu=$('unit').value;['w','h'].forEach(i=>{const v=+$(i).value;if(v)$(i).value=rd(v*ppu(pu,d)/ppu(nu,d),nu)});pu=nu;run()};
+$('w').addEventListener('input',()=>{if($('lockr').checked&&work&&+$('w').value)$('h').value=rd($('w').value*work.height/work.width,$('unit').value)});
+$('h').addEventListener('input',()=>{if($('lockr').checked&&work&&+$('h').value)$('w').value=rd($('h').value*work.width/work.height,$('unit').value)});
+$('swap').onclick=()=>{const a=$('w').value;$('w').value=$('h').value;$('h').value=a;if(work){if(ctool=='lock'){toRect();draw()}run()}};
+$('preset').onchange=e=>{$('unit').value='px';pu='px';const v=e.target.value.split(',');$('w').value=v[0]||'';$('h').value=v[1]||'';if(ctool=='lock'&&work){toRect();draw()}if(mode=='face'&&work)auto();else run()};
+document.querySelectorAll('[data-kb]').forEach(c=>c.onclick=()=>{$('tsize').value=c.dataset.kb;$('tunit').value=c.dataset.u||'KB';run()});
+// ---- signature
+function buildSig(){if(!rawSig){sig=null;return}const c=cv(rawSig.width||rawSig.naturalWidth,rawSig.height||rawSig.naturalHeight),g=c.getContext('2d');g.drawImage(rawSig,0,0);
+ if($('sigclean').checked){const d=g.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const l=(p[i]+p[i+1]+p[i+2])/3;if(l>200)p[i+3]=0;else if(l>140)p[i+3]=Math.min(p[i+3],(200-l)*4)}g.putImageData(d,0,0)}sig=c}
+$('sigfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{rawSig=i;buildSig();run()};i.onerror=()=>toast('Could not open the signature file.');i.src=URL.createObjectURL(f)};
+$('sigremove').onclick=()=>{rawSig=null;sig=null;$('sigfile').value='';pg.clearRect(0,0,600,200);run()};
+$('sigclean').onchange=()=>{buildSig();run()};
+const pad=$('pad'),pg=pad.getContext('2d');let dr=false;
+const pp=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)*pad.width/r.width,(e.clientY-r.top)*pad.height/r.height]};
+pad.onpointerdown=e=>{dr=true;pad.setPointerCapture(e.pointerId);pg.lineWidth=5;pg.lineCap=pg.lineJoin='round';pg.strokeStyle='#111';pg.beginPath();const[x,y]=pp(e);pg.moveTo(x,y);pg.lineTo(x+.1,y);pg.stroke()};
+pad.onpointermove=e=>{if(!dr)return;const[x,y]=pp(e);pg.lineTo(x,y);pg.stroke()};
+pad.onpointerup=()=>{if(!dr)return;dr=false;const c=cv(pad.width,pad.height);c.getContext('2d').drawImage(pad,0,0);rawSig=c;buildSig();run()};
+$('padclear').onclick=()=>{pg.clearRect(0,0,600,200);rawSig=null;sig=null;run()};
+// ---- render & export
+const PPU=()=>{const d=+$('dpi').value||300,u=$('unit').value;return u=='px'?1:u=='mm'?d/25.4:u=='cm'?d/2.54:u=='pt'?d/72:d};
+function dims(){let w=Math.round((+$('w').value||0)*PPU()),h=Math.round((+$('h').value||0)*PPU());const iw=work.width,ih=work.height;if(!w&&!h){w=iw;h=ih}else if(!w)w=Math.round(h*iw/ih);else if(!h)h=Math.round(w*ih/iw);return[Math.min(w,8000),Math.min(h,8000)]}
+function drawTo(W,H){const c=cv(W,H),g=c.getContext('2d');if(!($('trans').checked&&['png','webp'].includes($('fmt').value))){g.fillStyle=$('bg').value;g.fillRect(0,0,W,H)}
+ const strip=$('sigmode').value=='strip',txt=$('stext').value.trim();let ph=H,sw=0,sh=0,th=0;
+ if(sig){sw=W*$('ssize').value/100;sh=sw*sig.height/sig.width;if(sh>H*.3){sh=H*.3;sw=sh*sig.width/sig.height}th=txt?Math.max(11,W*.05):0;if(strip)ph=H-(sh+th+W*.03)}
+ const S=getSrc(),iw=S.width,ih=S.height,m=$('fit').value;
+ if(m=='stretch')g.drawImage(S,0,0,W,ph);else{const s=m=='cover'?Math.max(W/iw,ph/ih):Math.min(W/iw,ph/ih),dw=iw*s,dh=ih*s;g.save();g.beginPath();g.rect(0,0,W,ph);g.clip();g.drawImage(S,(W-dw)/2,(ph-dh)/2,dw,dh);g.restore()}
+ if(sig){const a=$('salign').value,x=a=='left'?W*.04:a=='right'?W-sw-W*.04:(W-sw)/2,y=strip?ph+W*.015:H-sh-th-W*.02;g.drawImage(sig,x,y,sw,sh);
+  if(txt){g.fillStyle=strip?'#111':'#fff';if(!strip){g.shadowColor='#000';g.shadowBlur=4}g.font='600 '+(th*.8)+'px Inter,sans-serif';g.textAlign=a=='left'?'left':a=='right'?'right':'center';g.textBaseline='bottom';g.fillText(txt,a=='left'?x:a=='right'?x+sw:W/2,H-W*.012)}}
+ return c}
+const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+function makePDF(jpg,w,h,pad){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=b=>{parts.push(b);len+=b.length},s=t=>push(enc.encode(t)),obj=(n,f)=>{offs[n]=len;s(n+' 0 obj\n');f();s('endobj\n')};
+ s('%PDF-1.4\n');if(pad>=2)s('%'+' '.repeat(pad-2)+'\n');obj(1,()=>s('<</Type/Catalog/Pages 2 0 R>>\n'));obj(2,()=>s('<</Type/Pages/Kids[3 0 R]/Count 1>>\n'));
+ obj(3,()=>s('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+w+' '+h+']/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>\n'));
+ obj(4,()=>{s('<</Type/XObject/Subtype/Image/Width '+w+'/Height '+h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+jpg.length+'>>\nstream\n');push(jpg);s('\nendstream\n')});
+ const c='q '+w+' 0 0 '+h+' 0 0 cm /I Do Q';obj(5,()=>s('<</Length '+c.length+'>>\nstream\n'+c+'\nendstream\n'));
+ const x=len;s('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<6;i++)s(String(offs[i]).padStart(10,'0')+' 00000 n \n');s('trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
+const CRC_PAD=[0x7a,0x7a,0x5a,0x7a];
+async function fitQ(c,mime,lim){
+ const hiB=await toBlob(c,mime,.95);if(hiB.size<=lim)return hiB;
+ let lo=.01,hi=.95,best=await toBlob(c,mime,lo);if(best.size>lim)return best;
+ const tol=Math.max(48,lim*.0008);
+ for(let i=0;i<18;i++){const mid=(lo+hi)/2,t=await toBlob(c,mime,mid);if(t.size<=lim){lo=mid;best=t;if(lim-t.size<=tol)break}else hi=mid}
+ return best}
+async function padExact(b,fmt,target){
+ const n=b.size;if(n>=target)return b;let g=target-n;const u=new Uint8Array(await b.arrayBuffer()),out=new Uint8Array(target);
+ if(fmt=='jpg'){
+  let pos=2;if(u[2]==0xFF&&u[3]==0xE0)pos=4+((u[4]<<8)|u[5]);
+  out.set(u.subarray(0,pos),0);let p=pos;
+  while(g>=4){let sz=g<=65541?g:((g-65541>=1&&g-65541<4)?65537:65541);out[p]=0xFF;out[p+1]=0xFE;out[p+2]=(sz-2)>>8;out[p+3]=(sz-2)&255;p+=sz;g-=sz}
+  out.set(u.subarray(pos),p);return new Blob([out],{type:'image/jpeg'})}
+ if(fmt=='png'){
+  if(g<12)return b;const d=g-12,pos=u.length-12;out.set(u.subarray(0,pos),0);
+  const dv=new DataView(out.buffer);dv.setUint32(pos,d);out.set(CRC_PAD,pos+4);
+  dv.setUint32(pos+8+d,crc32(out.subarray(pos+4,pos+8+d)));out.set(u.subarray(pos),pos+12+d);return new Blob([out],{type:'image/png'})}
+ if(fmt=='webp'){
+  if(g<8||g%2)return b;out.set(u,0);const dv=new DataView(out.buffer);
+  out.set([0x4A,0x55,0x4E,0x4B],n);dv.setUint32(n+4,g-8,true);dv.setUint32(4,target-8,true);return new Blob([out],{type:'image/webp'})}
+ return b}
+async function run(){
+ if(!work){syncPx();return}const my=++tk,fmt=$('fmt').value,mime=fmt=='png'?'image/png':fmt=='webp'?'image/webp':'image/jpeg';
+ let[W,H]=dims();const target=Math.round((+$('tsize').value||0)*($('tunit').value=='MB'?1048576:1024)),lim=target?Math.max(1,target-(fmt=='png'?21:fmt=='pdf'?1200:0)):0,exact=$('exact').checked;let c=drawTo(W,H),b,warn='';
+ for(let k=0;k<14;k++){
+  if(fmt=='png')b=await toBlob(c,mime);else b=lim?await fitQ(c,mime,lim):await toBlob(c,mime,.95);
+  if(my!=tk)return;if(!lim||b.size<=lim)break;
+  if($('keepdim').checked){warn='Could not reach this size. The lowest quality gives '+fmtKB(b.size)+'. Reduce the dimensions or untick the option above.';break}
+  W=Math.round(W*.9);H=Math.round(H*.9);c=drawTo(W,H);warn='Dimensions reduced to '+W+'×'+H+' to meet the size.'}
+ if(fmt=='jpg'||fmt=='png')b=await setDpi(b,fmt,Math.min(2400,Math.max(30,Math.round(+$('dpi').value||300))));
+ if(my!=tk)return;
+ let url;if(fmt=='pdf'){const jpg=new Uint8Array(await b.arrayBuffer());url=URL.createObjectURL(b);b=makePDF(jpg,W,H);if(target&&exact&&b.size<target-1)b=makePDF(jpg,W,H,target-b.size)}else{url=URL.createObjectURL(b);if(target&&exact&&b.size<target)b=await padExact(b,fmt,target)}
+ blob=b;blob.ext=fmt;$('stage2').innerHTML='<img alt="Processed photo" src="'+url+'">';
+ $('s2').textContent=fmtKB(b.size);$('s3').textContent=W+'×'+H;$('s4').textContent=fmt.toUpperCase();
+ {const dp=+$('dpi').value||300,n=(v,k)=>(v/dp*k).toFixed(k==1?2:1);$('s5').textContent=n(W,25.4)+' × '+n(H,25.4)+' mm  |  '+(W/dp*2.54).toFixed(2)+' × '+(H/dp*2.54).toFixed(2)+' cm  |  '+n(W,1)+' × '+n(H,1)+' in  |  '+Math.round(W/dp*72)+' × '+Math.round(H/dp*72)+' pt';
+  $('s6').textContent=b.size.toLocaleString()+' bytes  |  '+(b.size/1024).toFixed(1)+' KB  |  '+(b.size/1048576).toFixed(3)+' MB'}
+ const w=$('warn');w.style.display=warn?'block':'none';w.textContent=warn;$('dl').disabled=false;syncPx(W,H)}
+// ---- px size boxes
+function syncPx(W,H){const k=PPU();[['w','pxw'],['h','pxh']].forEach(([a,p])=>{const v=+$(a).value;if(document.activeElement!==$(p))$(p).value=v?Math.round(v*k):''});
+ if(work){if(W==null){[W,H]=dims()}$('pxw').placeholder=work.width+' (auto)';$('pxh').placeholder=work.height+' (auto)';$('pxinfo').textContent='Output size: '+W+' × '+H+' px'}else $('pxinfo').textContent=''}
+function pxIn(){if($('unit').value!='px'){$('unit').value='px';$('unit').onchange()}
+ const a=$('pxw').value,b=$('pxh').value;
+ if(document.activeElement===$('pxw')){$('w').value=a;$('w').dispatchEvent(new Event('input'))}
+ else if(document.activeElement===$('pxh')){$('h').value=b;$('h').dispatchEvent(new Event('input'))}
+ else{$('w').value=a;$('h').value=b;$('w').dispatchEvent(new Event('input'))}
+ syncPx()}
+$('pxw').addEventListener('input',pxIn);$('pxh').addEventListener('input',pxIn);
+document.querySelectorAll('[data-px]').forEach(c=>c.onclick=()=>{const v=c.dataset.px.split(',');$('pxw').value=v[0];$('pxh').value=v[1];$('lockr').checked=false;pxIn();run()});
+['w','h','unit','dpi'].forEach(i=>{$(i).addEventListener('input',()=>setTimeout(syncPx,0));$(i).addEventListener('change',()=>setTimeout(syncPx,0))});
+$('dl').onclick=()=>{if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname+'-studio.'+blob.ext;a.click();toast('Download started')};
+$('ssize').oninput=()=>{$('sv').textContent=$('ssize').value;queue()};
+function queue(){clearTimeout(timer);timer=setTimeout(run,250)}
+['w','h','dpi','fit','fmt','bg','trans','tsize','tunit','keepdim','exact','sigmode','salign','stext'].forEach(i=>$(i).addEventListener('input',queue));
+</script>
+<input id="cameraInput" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1">
+<div id="camLive" role="dialog" aria-modal="true" aria-label="Camera"><video id="clVideo" autoplay playsinline muted></video><div class="cl-hint">CAMERA LIVE - press the large round button to take the photo</div><div class="cl-msg" id="clMsg"></div><div class="cl-bar"><button id="clClose" type="button" aria-label="Close camera" title="Close">&#10005;</button><button id="clShot" type="button" aria-label="Take photo" title="Take photo"></button><button id="clFlip" type="button" aria-label="Switch camera" title="Switch camera">&#8644;</button></div></div>
+
+<div id="qsOverlay" role="dialog" aria-modal="true" aria-labelledby="qsTitle"><div id="qsBox">
+<h3 id="qsTitle">&#128241; QR Scanner</h3>
+<div id="qsModeRow" role="group" aria-label="Mode"><button type="button" class="qsm on" id="qsModeOn" title="Online: the phone sends through the internet (any network)">&#127760; Online</button><button type="button" class="qsm" id="qsModeOff" title="Offline: the phone sends over the shop WiFi, no internet needed">&#128246; Offline</button></div>
+<p id="qsLanNote" hidden></p>
+<div id="qsSt"></div>
+<div id="qsMain" style="display:none">
+<canvas id="qsQr" width="280" height="280" aria-label="Scan this QR with the phone camera"></canvas>
+<p id="qsHelp"><b>Scan the QR</b> with the phone camera &rarr; choose <b>Passport Photos</b>, <b>ID Cards</b> or <b>Documents (A4)</b> &rarr; pick files from <b>Camera</b> or <b>Gallery</b> &rarr; tap <b>Send to Shop</b>.<br>Whatever is chosen on the phone arrives in the tray at the bottom of this page, grouped by customer scan. Tap a file to open it in the cropper.</p>
+<div class="qs-row"><button type="button" class="pri" id="qsPrint">&#128424; Print Scanner</button><button type="button" id="qsCopy" title="Copy the QR link, for the Passport Camera app">Copy link</button><button type="button" id="qsClose">Close</button></div>
+</div>
+<details id="qsSetup"><summary>&#9881; Setup (phone page link)</summary>
+<p>Upload the sender page (<b>Whatsapp_Print_and_Passport_Photo_Sender.html</b>) once to a free host (Netlify / GitHub Pages / Cloudflare Pages), then paste its https link here.</p>
+<input id="qsHost" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-name.netlify.app/sender.html">
+<div class="qs-row"><button type="button" class="pri" id="qsSave">Save link</button><button type="button" id="qsReset">Create new QR</button></div>
+</details>
+<div class="qs-row" id="qsCloseOnly" style="display:none"><button type="button" id="qsClose2">Close</button></div>
+</div></div>
+<div id="qsToast" role="status" aria-live="polite"></div>
+<script>
+/* Minimal offline QR generator (byte mode, ECC level L, versions 1-10). window.__drawPhoneQR(text) draws into #pbQr */
+(function(){
+  var ECC_L=[7,10,15,20,26,18,20,24,30,18], BLK_L=[1,1,1,1,1,2,2,2,2,4]; /* index = version-1 */
+  function rawModules(v){var r=(16*v+128)*v+64;if(v>=2){var n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r}
+  function dataCw(v){return Math.floor(rawModules(v)/8)-ECC_L[v-1]*BLK_L[v-1]}
+  function mul(x,y){var z=0;for(var i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z}
+  function divisor(d){var r=[];for(var i=0;i<d-1;i++)r.push(0);r.push(1);var root=1;
+    for(i=0;i<d;i++){for(var j=0;j<d;j++){r[j]=mul(r[j],root);if(j+1<d)r[j]^=r[j+1]}root=mul(root,2)}return r}
+  function rem(data,div){var r=div.map(function(){return 0});
+    data.forEach(function(b){var f=b^r.shift();r.push(0);div.forEach(function(c,i){r[i]^=mul(c,f)})});return r}
+  function encode(text){
+    var bytes=[];var u=unescape(encodeURIComponent(text));for(var i=0;i<u.length;i++)bytes.push(u.charCodeAt(i));
+    var ver=0;
+    for(var v=1;v<=10;v++){var cc=v<=9?8:16;if(4+cc+bytes.length*8<=dataCw(v)*8){ver=v;break}}
+    if(!ver)throw new Error('too long');
+    var bits=[];function put(val,n){for(var i=n-1;i>=0;i--)bits.push((val>>>i)&1)}
+    put(4,4);put(bytes.length,ver<=9?8:16);bytes.forEach(function(b){put(b,8)});
+    var cap=dataCw(ver)*8;put(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);
+    var data=[];for(i=0;i<bits.length;i+=8){var x=0;for(var k=0;k<8;k++)x=(x<<1)|bits[i+k];data.push(x)}
+    for(var pad=0xEC;data.length<dataCw(ver);pad^=0xEC^0x11)data.push(pad);
+    /* ECC + interleave */
+    var nb=BLK_L[ver-1],el=ECC_L[ver-1],raw=Math.floor(rawModules(ver)/8),ns=nb-raw%nb,sl=Math.floor(raw/nb),div=divisor(el),blocks=[],p=0;
+    for(i=0;i<nb;i++){var d=data.slice(p,p+sl-el+(i<ns?0:1));p+=d.length;var e=rem(d,div);if(i<ns)d.push(0);blocks.push(d.concat(e))}
+    var out=[];for(i=0;i<blocks[0].length;i++)blocks.forEach(function(b,j){if(i!==sl-el||j>=ns)out.push(b[i])});
+    /* matrix */
+    var size=ver*4+17,m=[],fn=[];for(i=0;i<size;i++){m.push(new Array(size).fill(false));fn.push(new Array(size).fill(false))}
+    function set(x,y,c){m[y][x]=c;fn[y][x]=true}
+    for(i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+    function finder(cx,cy){for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){var dist=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;
+      if(x>=0&&x<size&&y>=0&&y<size)set(x,y,dist!==2&&dist!==4)}}
+    finder(3,3);finder(size-4,3);finder(3,size-4);
+    var pos=[];if(ver>1){var na=Math.floor(ver/7)+2,step=Math.ceil((ver*4+4)/(na*2-2))*2;pos=[6];for(var q=size-7;pos.length<na;q-=step)pos.splice(1,0,q)}
+    pos.forEach(function(a,ia){pos.forEach(function(b,ib){
+      if((ia===0&&ib===0)||(ia===0&&ib===pos.length-1)||(ia===pos.length-1&&ib===0))return;
+      for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)set(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)})});
+    function fmt(mask){var dd=(1<<3)|mask,r=dd;for(var i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);var b=((dd<<10)|r)^0x5412;
+      function bit(i){return((b>>>i)&1)!==0}
+      for(i=0;i<=5;i++)set(8,i,bit(i));set(8,7,bit(6));set(8,8,bit(7));set(7,8,bit(8));for(i=9;i<15;i++)set(14-i,8,bit(i));
+      for(i=0;i<8;i++)set(size-1-i,8,bit(i));for(i=8;i<15;i++)set(8,size-15+i,bit(i));set(8,size-8,true)}
+    fmt(0);
+    if(ver>=7){var r2=ver;for(i=0;i<12;i++)r2=(r2<<1)^((r2>>>11)*0x1F25);var vb=(ver<<12)|r2;
+      for(i=0;i<18;i++){var c=((vb>>>i)&1)!==0,a=size-11+i%3,b2=Math.floor(i/3);set(a,b2,c);set(b2,a,c)}}
+    /* codewords */
+    var bi=0;for(var right=size-1;right>=1;right-=2){if(right===6)right=5;
+      for(var vert=0;vert<size;vert++)for(var j=0;j<2;j++){var x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;
+        if(!fn[y][x]&&bi<out.length*8){m[y][x]=((out[bi>>>3]>>>(7-(bi&7)))&1)!==0;bi++}}}
+    /* pick mask by a simple penalty */
+    function mk(mask){var c=m.map(function(r){return r.slice()});
+      for(var y=0;y<size;y++)for(var x=0;x<size;x++){var inv;switch(mask){case 0:inv=(x+y)%2===0;break;case 1:inv=y%2===0;break;case 2:inv=x%3===0;break;
+        case 3:inv=(x+y)%3===0;break;case 4:inv=(Math.floor(x/3)+Math.floor(y/2))%2===0;break;case 5:inv=x*y%2+x*y%3===0;break;
+        case 6:inv=(x*y%2+x*y%3)%2===0;break;default:inv=((x+y)%2+x*y%3)%2===0}
+        if(inv&&!fn[y][x])c[y][x]=!c[y][x]}return c}
+    function pen(c){var s=0,y,x,run;for(var t=0;t<2;t++){for(y=0;y<size;y++){run=1;for(x=1;x<size;x++){var a=t?c[x][y]:c[y][x],b=t?c[x-1][y]:c[y][x-1];
+        if(a===b){run++;if(run===5)s+=3;else if(run>5)s++}else run=1}}}
+      for(y=0;y<size-1;y++)for(x=0;x<size-1;x++)if(c[y][x]===c[y][x+1]&&c[y][x]===c[y+1][x]&&c[y][x]===c[y+1][x+1])s+=3;
+      var dark=0;c.forEach(function(r){r.forEach(function(v){if(v)dark++})});s+=Math.floor(Math.abs(dark*20-size*size*10)/(size*size))*10;return s}
+    var best=0,bp=1e9;for(var mk2=0;mk2<8;mk2++){var pp=pen(mk(mk2));if(pp<bp){bp=pp;best=mk2}}
+    var res=mk(best);m=res;fmt(best);
+    /* fmt() wrote into m via set(); re-apply on final matrix */
+    return {size:size,m:m,fn:fn};
+  }
+  window.__qrEncode=encode;
+  window.__drawPhoneQR=function(text,canvasId){
+    var cv=document.getElementById(canvasId||'pbQr');if(!cv)return;
+    var q=encode(text),n=q.size,quiet=4,scale=Math.max(3,Math.floor(240/(n+quiet*2))),px=(n+quiet*2)*scale;
+    cv.width=cv.height=px;var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,px,px);g.fillStyle='#000';
+    for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(q.m[y][x])g.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
+    var wrap=document.getElementById('pbQrWrap');if(wrap)wrap.style.display='';
+  };
+})();
+
+</script>
+<script>
+/* QR SCANNER -> STUDIO CROPPER FRAME
+   Printed QR  ->  phone opens phone_sender.html  ->  photo is encrypted on the phone (ECDH P-256 + AES-GCM)
+   ->  uploaded to a public relay topic  ->  this page listens on that topic, decrypts and feeds the cropper.
+   Only this browser holds the private key, so the relay (and other people who scan the QR) cannot read photos. */
+(function(){
+  var RELAY='https://ntfy.sh', LS='shopQr.shared.v1', LS_OLD=['passportQrScanner.v1','idScannerQr.v1'], LS_SEEN='studioQr.seen';
+  var $=function(id){return document.getElementById(id)};
+  var ov=$('qsOverlay'),st=$('qsSt'),btn=$('qrTop'),input=null;
+  if(!ov||!btn)return;
+  var S=null,es=null,seen=[],lastTs=0,toastT=null,ECDH={name:'ECDH',namedCurve:'P-256'};
+
+  function b64u(u8){var s='';for(var i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+  function say(c,t){st.className=c||'';st.textContent=t||''}
+  function toast(t){var el=$('qsToast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show')},3200)}
+  function feed(file){window.__studioLoad(file)}
+  /* ONE shared key for file:// pages AND the Scan Bridge page: the bridge (127.0.0.1:8765) keeps a copy in shop-qr-keys.json.
+     localStorage is separate for every address, so without this each way of opening the tool made its own QR. */
+  var BRIDGE='http://127.0.0.1:8765';
+  async function bGet(){
+    try{var c=new AbortController(),t=setTimeout(function(){c.abort()},1500);
+      var r=await fetch(BRIDGE+'/api/qrkeys',{cache:'no-store',signal:c.signal});clearTimeout(t);
+      if(r.status===200){var o=await r.json();return validKeys(o)?o:'empty'}
+      if(r.status===204)return 'empty';
+    }catch(e){}
+    return undefined; /* bridge is not running */
+  }
+  function bPut(){
+    try{if(S)fetch(BRIDGE+'/api/qrkeys/set?d='+encodeURIComponent(JSON.stringify(S)),{cache:'no-store'}).catch(function(){})}catch(e){}
+  }
+  function save(noPush){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(!noPush)bPut()}
+  function remember(id,ts){
+    seen.push(id);if(seen.length>40)seen=seen.slice(-40);
+    if(ts>lastTs)lastTs=ts;
+    try{localStorage.setItem(LS_SEEN,JSON.stringify({ids:seen,ts:lastTs}))}catch(e){}
+  }
+
+  async function newKeys(host,force){
+    if(!force){var ex=readShared();if(ex){S=ex;return}}
+    var kp=await crypto.subtle.generateKey(ECDH,true,['deriveKey']);
+    var priv=await crypto.subtle.exportKey('jwk',kp.privateKey);
+    var pub=new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey));
+    var topic='pps'+b64u(crypto.getRandomValues(new Uint8Array(16)));
+    S={priv:priv,pub:b64u(pub),topic:topic,host:host||'',mode:(S&&S.mode)||'online'};
+    save();
+  }
+  function validKeys(o){return !!(o&&o.priv&&o.pub&&o.topic)}
+  function readShared(){try{var o=JSON.parse(localStorage.getItem(LS)||'null');return validKeys(o)?o:null}catch(e){return null}}
+  /* ONE QR for both tools: Passport Photo Tool and WhatsApp Print share the same key + topic */
+  async function ensureKeys(){
+    var b=await bGet();
+    if(b&&b!=='empty'){S=b;save(true);return}            /* the bridge already has the shared key: use it */
+    var o=readShared();
+    if(!o){for(var i=0;i<LS_OLD.length;i++){try{var q=JSON.parse(localStorage.getItem(LS_OLD[i])||'null');if(validKeys(q)){o=q;break}}catch(e){}}}
+    if(o){S=o;save(b!=='empty');return}                  /* bridge is empty: give it this page's key */
+    await newKeys('');
+  }
+  window.addEventListener('storage',function(e){
+    if(e.key!==LS||!e.newValue)return;
+    try{
+      var o=JSON.parse(e.newValue);if(!validKeys(o))return;
+      var changed=!S||o.topic!==S.topic||o.pub!==S.pub,mchg=!S||(o.mode||'online')!==(S.mode||'online');
+      S=o;
+      if(changed){lastTs=0;seen=[];listen()}else if(mchg){listen()}
+      if(ov.classList.contains('open'))render();
+    }catch(x){}
+  });
+
+  /* ---------- ONLINE / OFFLINE MODE ----------
+     Online : phone -> internet relay -> this page (works on any network, needs internet).
+     Offline: phone -> shop WiFi -> the BG/offline server on this PC (127.0.0.1:5006) -> this page. No internet needed.
+     The mode is saved with the shared QR key, so both tools and both ways of opening them always agree. */
+  var LANAPI='http://127.0.0.1:5006',LAN=null,lanBusy=false,lanTimer=null,lanOk=false,lanAfter=0,lanEpoch='',lanPolling=false,lanChain=Promise.resolve();
+  function isOff(){return !!(S&&S.mode==='offline')}
+  async function lanInfo(rotate){
+    lanBusy=true;
+    try{
+      var c=new AbortController(),t=setTimeout(function(){c.abort()},2500);
+      var r=await fetch(LANAPI+'/lan-info'+(rotate?'?rotate=1':''),{cache:'no-store',signal:c.signal});clearTimeout(t);
+      if(r.ok){var o=await r.json();if(o&&o.ok){try{var p=localStorage.getItem('shopQr.lanIp');if(p&&o.ips&&o.ips.indexOf(p)>=0)o.pick=p}catch(e){}LAN=o;lanBusy=false;return o}}
+    }catch(e){}
+    LAN=null;lanBusy=false;return null;
+  }
+  function scanUrl(){
+    if(isOff())return 'http://'+((LAN&&(LAN.pick||LAN.ip))||'')+':'+((LAN&&LAN.port)||5006)+'/send#m=lan&k='+((LAN&&LAN.token)||'');
+    return S.host.replace(/#.*$/,'')+'#t='+S.topic+'&k='+S.pub;
+  }
+  function qrReady(){return !!(S&&(isOff()?(LAN&&LAN.ok&&LAN.sender&&LAN.ip):S.host))}
+  function lanNote(el){
+    var ips=(LAN&&LAN.ips)||[],cur=LAN.pick||LAN.ip;
+    var h='<b>Offline mode</b> &mdash; no internet needed. The phone must be on the <b>same WiFi</b> as this PC (or on this PC\'s hotspot). Files go straight over the local network and are not encrypted.<br>Phone page: <b>http://'+cur+':'+LAN.port+'/send</b>';
+    if(ips.length>1){h+='<br>PC address: <select aria-label="PC address">';ips.forEach(function(ip){h+='<option'+(ip===cur?' selected':'')+'>'+ip+'</option>'});h+='</select>'}
+    el.innerHTML=h;
+    var sel=el.querySelector('select');
+    if(sel)sel.onchange=function(){LAN.pick=sel.value;try{localStorage.setItem('shopQr.lanIp',sel.value)}catch(e){}render()};
+  }
+  function lanStop(){if(lanTimer){clearInterval(lanTimer);lanTimer=null}}
+  function lanStart(){lanStop();lanOk=false;lanAfter=0;lanEpoch='';lanTimer=setInterval(lanPoll,1500);lanPoll()}
+  async function lanPoll(){
+    if(lanPolling)return;lanPolling=true;
+    try{
+      var c=new AbortController(),t=setTimeout(function(){c.abort()},4000);
+      var r=await fetch(LANAPI+'/inbox?after='+lanAfter,{cache:'no-store',signal:c.signal});clearTimeout(t);
+      if(!r.ok)throw new Error('http '+r.status);
+      var o=await r.json();
+      if(lanEpoch&&o.epoch!==lanEpoch){lanEpoch=o.epoch;lanAfter=0}   /* the server restarted: start again from the beginning */
+      else{
+        lanEpoch=o.epoch;
+        (o.items||[]).forEach(function(it){
+          if(it.seq>lanAfter)lanAfter=it.seq;
+          lanChain=lanChain.then(function(){return onLan(it)}).catch(function(){});
+        });
+      }
+      if(!lanOk){lanOk=true;setLive(true);if(ov.classList.contains('open')&&isOff())render()}
+    }catch(e){
+      if(lanOk||lanTimer){lanOk=false;setLive(false)}
+    }
+    lanPolling=false;
+  }
+  function setMode(m){
+    if(!S||(S.mode||'online')===m)return;
+    S.mode=m;save();listen();render();
+    if(m==='offline')lanInfo().then(render);
+  }
+
+
+  function drawQR(cv,text,target){
+    var q=window.__qrEncode(text),n=q.size,quiet=4,scale=Math.max(1,Math.floor(target/(n+quiet*2))),px=(n+quiet*2)*scale;
+    cv.width=cv.height=px;
+    var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,px,px);g.fillStyle='#000';
+    for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(q.m[y][x])g.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
+  }
+
+  function render(){
+    var off=isOff();
+    $('qsModeOn').classList.toggle('on',!off);$('qsModeOff').classList.toggle('on',off);
+    $('qsSetup').style.display=off?'none':'';
+    $('qsHelp').style.display=off?'none':'';
+    var note=$('qsLanNote');note.hidden=!off;
+    if(off){
+      $('qsMain').style.display='none';$('qsCloseOnly').style.display='none';
+      var bad=function(m){note.hidden=true;$('qsCloseOnly').style.display='flex';say('err',m)};
+      if(lanBusy&&!LAN){say('wait','\u23f3 Checking the offline server...');return}
+      if(!LAN){bad('The offline server is not running. Start Scan Bridge (it also starts the BG server), wait about a minute, then switch to Offline again.');return}
+      if(!LAN.sender){bad('The phone page (index.html) was not found. Put index.html in the same folder as bg_server.py and restart Scan Bridge.');return}
+      if(!LAN.ip){bad('This PC has no WiFi / network address. Connect this PC to the same WiFi as the phone (or to the phone hotspot).');return}
+      $('qsMain').style.display='';
+      lanNote(note);
+      try{drawQR($('qsQr'),scanUrl(),560)}
+      catch(e){$('qsMain').style.display='none';bad('Could not draw the QR code.');return}
+      say(lanOk?'ok':'wait',lanOk?'\u2713 Ready to receive (offline)':'\u23f3 Connecting...');
+      return;
+    }
+    var ready=!!(S&&S.host);
+    $('qsMain').style.display=ready?'':'none';
+    $('qsCloseOnly').style.display=ready?'none':'flex';
+    $('qsSetup').open=!ready;
+    $('qsHost').value=S&&S.host||'';
+    if(!ready){say('wait','Please do the one-time Setup first: enter the phone page link.');return}
+    try{drawQR($('qsQr'),scanUrl(),560)}
+    catch(e){$('qsMain').style.display='none';$('qsSetup').open=true;say('err','The link is too long. Use a shorter link (up to 150 characters).');return}
+    say(es&&es.readyState===1?'ok':'wait',es&&es.readyState===1?'\u2713 Ready to receive files':'\u23f3 Connecting...');
+  }
+
+  function setLive(on){btn.classList.toggle('live',!!on);if(ov.classList.contains('open')&&qrReady())say(on?'ok':'wait',on?'\u2713 Ready to receive files':'\u23f3 Connecting...')}
+
+  async function unseal(u8){
+    var ver=u8[0];
+    if(u8.length<95||(ver!==1&&ver!==2))throw new Error('format');
+    var eph=u8.slice(1,66),iv=u8.slice(66,78),ct=u8.slice(78);
+    var priv=await crypto.subtle.importKey('jwk',S.priv,ECDH,false,['deriveKey']);
+    var pub=await crypto.subtle.importKey('raw',eph,ECDH,false,[]);
+    var key=await crypto.subtle.deriveKey({name:'ECDH',public:pub},priv,{name:'AES-GCM',length:256},false,['decrypt']);
+    var pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:iv,additionalData:eph},key,ct));
+    if(ver===1)return{meta:null,bytes:pt};
+    var ml=new DataView(pt.buffer,pt.byteOffset,pt.byteLength).getUint32(0);
+    if(ml>4096||4+ml>pt.length)throw new Error('meta');
+    return{meta:JSON.parse(new TextDecoder().decode(pt.subarray(4,4+ml))),bytes:pt.slice(4+ml)};
+  }
+  /* a scanned QR is valid for 5 minutes: the phone puts the scan time (st) and the send time (sa) in every upload */
+  function qrExpired(mt){return !!(mt&&mt.st&&mt.sa&&(mt.sa-mt.st)>5*60*1000+15000)}
+
+  async function onMessage(ev){
+    var m;try{m=JSON.parse(ev.data)}catch(e){return}
+    if(!m||m.event!=='message'||!m.attachment||!m.attachment.url||seen.indexOf(m.id)>=0)return;
+    remember(m.id,m.time||0);
+    try{
+      var r=await fetch(m.attachment.url,{cache:'no-store'});
+      if(!r.ok)throw new Error('http '+r.status);
+      var u8=new Uint8Array(await r.arrayBuffer());
+      if(u8[0]!==1&&u8[0]!==2)return;
+      say('wait','\u23f3 A file is arriving...');
+      var o=await unseal(u8),mt=o.meta;
+      var kind=(mt&&mt.k)||(m.tags&&(m.tags.indexOf('idcard')>=0?'idcard':m.tags.indexOf('doc')>=0?'doc':'photo'))||'photo';
+      if(kind!=='idcard'&&kind!=='doc')kind='photo';
+      if(qrExpired(mt)){say('err','A file was rejected because the QR code had expired. Ask the customer to scan again.');toast('Expired QR upload rejected');return}
+      var nm=safeName(mt&&mt.name,'qr-'+kind+'-'+Date.now()+'.jpg'),ty=(mt&&mt.type)||'image/jpeg';
+      var rxFile=new File([o.bytes],nm,{type:ty});
+      var imgs=await expandToImages(rxFile);
+      if(!imgs.length){say('err','This file type could not be opened. Please send a photo, an image or a PDF.');toast('File could not be opened');return}
+      var bn=addToBundle((mt&&(mt.s||mt.b))||'',kind,imgs,mt&&+mt.i||0);
+      var lbl=KL[kind];
+      toast('\u2713 '+imgs.length+(imgs.length>1?' files':' file')+' received ('+lbl+')');
+      say('ok','\u2713 '+imgs.length+(imgs.length>1?' files':' file')+' received in the Received panel. Tap one to open it in the cropper.');
+      if(ov.classList.contains('open'))setTimeout(function(){ov.classList.remove('open')},900);
+    }catch(e){
+      console.error('QR file',e);
+      say('err','The file could not be opened. Please send it again from the phone.');
+      toast('The QR file could not be opened');
+    }
+  }
+
+  /* RECEIVED FILES TRAY: bundle-wise. One block per customer scan; blocks are grouped by what the phone chose
+     (Passport Photos / ID Cards / Documents). Tap a file = it opens in the cropper. X = remove it from the tray. */
+  var KL={photo:'Passport Photos',idcard:'ID Cards',doc:'Documents (A4)'},KO=['photo','idcard','doc'];
+  var chain=Promise.resolve(),autoOpened=false;
+  var bundles=[],bundleId=0,itemId=0,activeItem=0;
+  function safeName(n,fb){n=String(n||'').replace(/[\\\/\u0000-\u001f]/g,'_').slice(0,120);return n||fb}
+  function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('load '+src))};document.head.appendChild(s)})}
+  /* ---- libraries: first from the PC (vendor folder, works with NO internet), then from the internet if it is really reachable ---- */
+  const LOCALV='http://127.0.0.1:5006/vendor/';
+  let _net=null,_netT=0;
+  async function netOK(){   /* is the internet reachable? cached for 60 s; fails fast (2.5 s) instead of hanging */
+    if(_net!==null&&Date.now()-_netT<60000)return _net;
+    try{const c=new AbortController(),t=setTimeout(()=>c.abort(),2500);await fetch('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/package.json',{mode:'no-cors',cache:'no-store',signal:c.signal});clearTimeout(t);_net=true;}catch(e){_net=false;}
+    _netT=Date.now();return _net;
+  }
+  const loadScriptT=(u,ms)=>new Promise((ok,no)=>{const s=document.createElement('script'),t=setTimeout(()=>{s.remove();no();},ms||15000);s.src=u;s.onload=()=>{clearTimeout(t);ok();};s.onerror=()=>{clearTimeout(t);s.remove();no();};document.head.appendChild(s);});
+  async function loadLib(name,cdn,ms){
+    try{await loadScriptT(LOCALV+name,4000);return true;}catch(e){}
+    if(!cdn||!(await netOK()))return false;
+    try{await loadScriptT(cdn,ms||20000);return true;}catch(e){return false;}
+  }
+  async function textLib(name,cdn){   /* same for plain-text files (the PDF worker) */
+    try{const r=await fetch(LOCALV+name,{cache:'no-store'});if(r.ok)return await r.text();}catch(e){}
+    if(cdn&&await netOK()){try{const r=await fetch(cdn);if(r.ok)return await r.text();}catch(e){}}
+    return null;
+  }
+  const PDF_MSG='Could not open this PDF. The PDF library is not available offline. Run Download_Offline_Files.bat once while the internet is on, then try again: ';
+  var PDFV='3.11.174',PDFB='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+PDFV+'/';
+  /* a received file becomes one or more images: PDF pages, HEIC converted to JPG, normal images as they are */
+  async function expandToImages(f){
+    var nm=f.name||'',ty=f.type||'';
+    if(/pdf/i.test(ty)||/\.pdf$/i.test(nm)){
+      var out=[];
+      try{
+        if(!window.pdfjsLib){
+          if(!(await loadLib('pdf.min.js',PDFB+'pdf.min.js'))||!window.pdfjsLib)throw new Error('pdf lib');
+          var w=await textLib('pdf.worker.min.js',PDFB+'pdf.worker.min.js');
+          if(!w)throw new Error('pdf worker');
+          pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:'text/javascript'}));
+        }
+        var cancelled=false,task=pdfjsLib.getDocument({data:await f.arrayBuffer()});
+        task.onPassword=function(setPw,reason){
+          var pw=prompt((reason===2?'Wrong password. Try again.\n':'This PDF is password protected.\n')+'Enter password for '+nm+':');
+          if(pw===null){cancelled=true;task.destroy()}else setPw(pw)};
+        var pdf;try{pdf=await task.promise}catch(err){if(cancelled)return[];throw err}
+        for(var i=1;i<=Math.min(pdf.numPages,40);i++){
+          var pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),k=Math.min(3,2600/Math.max(v0.width,v0.height)),v=pg.getViewport({scale:k}),c=document.createElement('canvas');
+          c.width=Math.round(v.width);c.height=Math.round(v.height);
+          var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+          await pg.render({canvasContext:x,viewport:v}).promise;
+          var bl=await new Promise(function(r){c.toBlob(r,'image/jpeg',.92)});
+          out.push(new File([bl],nm.replace(/\.pdf$/i,'')+'-p'+i+'.jpg',{type:'image/jpeg'}));
+        }
+        return out;
+      }catch(e){console.error('PDF',e);toast('Could not open the PDF. Run Download_Offline_Files.bat once (internet needed one time).');return[]}
+    }
+    if(/hei[cf]/i.test(ty+nm)){
+      try{
+        if(!window.heic2any)await loadLib('heic2any.min.js','https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
+        var b=await heic2any({blob:f,toType:'image/jpeg',quality:.92});if(Array.isArray(b))b=b[0];
+        return[new File([b],nm.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'})];
+      }catch(e){console.error('HEIC',e);return[]}
+    }
+    if(/^image\//i.test(ty)||/\.(jpe?g|png|webp|gif|bmp|avif|svg)$/i.test(nm))return[f];
+    return[];
+  }
+
+  var trEl=document.createElement('div');trEl.id='rxTray';trEl.hidden=false;trEl.classList.add('empty');
+  trEl.className='min';document.body.classList.add('rx-min');
+  trEl.innerHTML='<button type="button" class="rx-blue" id="rxMin" title="Show received files" aria-label="Show received files"><span class="btile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span><span class="btxt">Receive Panel</span><b id="rxCount">0</b></button><div class="rx-body"><div class="rx-top"><b>Receive Panel</b><button type="button" id="rxClose" title="Close" aria-label="Close panel">&#9660;</button></div><div class="rx-cols"><div class="rx-col"><h4>Batch <i id="rxBc">(0)</i></h4><div class="rx-batches" id="rxBatch"></div></div><div class="rx-col"><h4>Files <i id="rxFc">(0)</i></h4><button type="button" class="rx-wide" id="rxDesel">Deselect All</button><div class="rx-two"><button type="button" id="rxEnable">Enable</button><button type="button" id="rxAdd">Add (0)</button></div><div class="rx-list" id="rxList"></div></div></div><button type="button" id="rxClear">Clear all</button></div>';
+  document.body.appendChild(trEl);
+  function dockTray(){var l=document.querySelector('.left');if(!l)return;var rs=document.getElementById('rsBtn');if(rs&&rs.parentNode===l&&rs.nextSibling!==trEl)l.appendChild(rs);if(trEl.parentNode!==l||l.lastElementChild!==trEl)l.appendChild(trEl)}
+  dockTray();window.addEventListener('load',function(){dockTray();setTimeout(dockTray,300);setTimeout(dockTray,1500)});
+  setTimeout(function(){try{renderTray()}catch(e){}},0);
+  function total(){var n=0;bundles.forEach(function(b){n+=b.items.length});return n}
+  function openItem(it){activeItem=it.id;feed(it.file);renderTray()}
+  /* "Choose a file", drop and paste: images, HEIC and PDF. One image goes straight to the cropper; a PDF with several pages (or several files) goes to the tray, page 1 opens. */
+  window.__studioPick=async function(list){
+    var files=Array.prototype.slice.call(list||[]);if(!files.length)return;
+    var imgs=[];
+    for(var i=0;i<files.length;i++){var r=await expandToImages(files[i]);for(var j=0;j<r.length;j++)imgs.push(r[j])}
+    if(!imgs.length){toast('This file could not be opened. Choose an image or a PDF.');return}
+    if(imgs.length===1){window.__studioLoad(imgs[0]);return}
+    var b=addToBundle('pick'+Date.now(),'doc',imgs,0);
+    toast('\u2713 '+imgs.length+' files added to the Received panel. Tap one to open it.');
+    try{if(trEl.classList.contains('min'))$('rxMin').click()}catch(e){}
+  };
+  function dropItem(b,it){try{URL.revokeObjectURL(it.url)}catch(e){}var i=b.items.indexOf(it);if(i>=0)b.items.splice(i,1)}
+  function removeItem(b,it){dropItem(b,it);if(!b.items.length){var j=bundles.indexOf(b);if(j>=0)bundles.splice(j,1)}renderTray()}
+  function removeBundle(b){while(b.items.length)dropItem(b,b.items[0]);var j=bundles.indexOf(b);if(j>=0)bundles.splice(j,1);renderTray()}
+  function addToBundle(key,kind,files,idx){
+    var b=null,now=Date.now();
+    for(var i=bundles.length-1;i>=0;i--){var o=bundles[i];
+      if(o.kind===kind&&(key?o.key===key:(!o.key&&now-o.ts<120000))){b=o;break}}
+    if(!b){b={id:++bundleId,key:key,kind:kind,items:[],ts:now};bundles.push(b);
+      if(bundles.length>30)removeBundle(bundles[0])}
+    b.ts=now;
+    files.forEach(function(f,n){b.items.push({id:++itemId,file:f,url:URL.createObjectURL(f),ord:(idx||0)*1000+n})});
+    b.items.sort(function(a,c){return a.ord-c.ord});
+    renderTray();
+    return b;
+  }
+  var selKind='photo',selMode=false,sel={},BL={photo:'Photos',idcard:'ID Cards',doc:'Documents'};
+  function kindItems(k){var a=[];bundles.forEach(function(b){if(b.kind===k)b.items.forEach(function(it){a.push({b:b,it:it})})});return a}
+  function selCount(files){var n=0;files.forEach(function(f){if(sel[f.it.id])n++});return n}
+  function renderTray(){
+    trEl.hidden=false;trEl.classList.toggle('empty',!bundles.length);document.body.classList.toggle('rx-on',bundles.length>0);
+    $('rxCount').textContent=String(total());
+    if(!kindItems(selKind).length){for(var q=0;q<KO.length;q++){if(kindItems(KO[q]).length){selKind=KO[q];break}}}
+    var bt=$('rxBatch');bt.innerHTML='';var shown=0;
+    KO.forEach(function(k){
+      var c=kindItems(k).length;if(!c&&k!=='photo')return;shown++;
+      var a=document.createElement('button');a.type='button';a.className='rx-bk'+(k===selKind?' on':'');a.textContent=BL[k]+' ('+c+')';
+      a.addEventListener('click',function(){selKind=k;renderTray()});bt.appendChild(a);
+    });
+    $('rxBc').textContent='('+shown+')';
+    var files=kindItems(selKind),list=$('rxList');list.innerHTML='';
+    $('rxFc').textContent='('+files.length+')';
+    files.forEach(function(f,idx){
+      var it=f.it,d=document.createElement('div');
+      d.className='rx-item'+(it.id===activeItem?' active':'')+(selMode?' pick':'')+(sel[it.id]?' sel':'');d.title=selMode?'Select / unselect':'Open in cropper';
+      var im=document.createElement('img');im.alt='Received file '+(idx+1);im.src=it.url;d.appendChild(im);
+      var nm=document.createElement('span');nm.className='rx-num';nm.textContent=String(idx+1);d.appendChild(nm);
+      if(selMode){var ck=document.createElement('span');ck.className='rx-ck';ck.textContent=sel[it.id]?'\u2713':'';d.appendChild(ck)}
+      var x=document.createElement('button');x.type='button';x.className='rx-x';x.textContent='\u00d7';x.title='Remove this file';x.setAttribute('aria-label','Remove file '+(idx+1));
+      x.addEventListener('click',function(e){e.stopPropagation();delete sel[it.id];removeItem(f.b,it)});d.appendChild(x);
+      d.addEventListener('click',function(){if(selMode){if(sel[it.id])delete sel[it.id];else sel[it.id]=1;renderTray()}else openItem(it)});
+      list.appendChild(d);
+    });
+    var n=selCount(files);
+    $('rxAdd').textContent='Add ('+n+')';$('rxAdd').disabled=!n;
+    $('rxEnable').textContent=selMode?'Disable':'Enable';$('rxEnable').classList.toggle('on',selMode);
+    $('rxDesel').textContent=(n>0||!files.length)?'Deselect All':'Select All';$('rxDesel').disabled=!files.length;
+  }
+  $('rxDesel').addEventListener('click',function(){var files=kindItems(selKind);if(selCount(files)>0){files.forEach(function(f){delete sel[f.it.id]})}else{files.forEach(function(f){sel[f.it.id]=1});selMode=true}renderTray()});
+  $('rxEnable').addEventListener('click',function(){selMode=!selMode;renderTray()});
+  /* Add: the resizer works on one file at a time, so Add opens the first selected file in the cropper; press Add again for the next one */
+  $('rxAdd').addEventListener('click',function(){var files=kindItems(selKind);for(var i=0;i<files.length;i++){if(sel[files[i].it.id]){var it=files[i].it;delete sel[it.id];openItem(it);return}}});
+  $('rxClose').addEventListener('click',function(){if(!trEl.classList.contains('min'))$('rxMin').click()});
+  $('rxMin').addEventListener('click',function(){
+    var m=trEl.classList.toggle('min');document.body.classList.toggle('rx-min',m);
+    $('rxMin').title=$('rxMin').ariaLabel=m?'Show received files':'Hide received files';
+  });
+  $('rxClear').addEventListener('click',function(){
+    while(bundles.length)removeBundle(bundles[0]);
+    sel={};activeItem=0;autoOpened=false;
+  });
+
+  /* offline mode: a file that arrived from the phone over WiFi */
+  async function onLan(it){
+    if(Date.now()/1000-it.ts>300)return;
+    var id='lan-'+it.uid;if(seen.indexOf(id)>=0)return;
+    remember(id,0);
+    try{
+      var r=await fetch(LANAPI+'/inbox/'+it.seq+'/file',{cache:'no-store'});
+      if(!r.ok)throw new Error('http '+r.status);
+      var u8=new Uint8Array(await r.arrayBuffer()),mt=it.meta||{};
+      say('wait','\u23f3 A file is arriving...');
+      var kind=mt.k||it.tag||'photo';
+      if(kind!=='idcard'&&kind!=='doc')kind='photo';
+      if(qrExpired(mt)){say('err','A file was rejected because the QR code had expired. Ask the customer to scan again.');toast('Expired QR upload rejected');return}
+      var nm=safeName(mt.name,'qr-'+kind+'-'+Date.now()+'.jpg'),ty=mt.type||'image/jpeg';
+      var rxFile=new File([u8],nm,{type:ty});
+      var imgs=await expandToImages(rxFile);
+      if(!imgs.length){say('err','This file type could not be opened. Please send a photo, an image or a PDF.');toast('File could not be opened');return}
+      var bn=addToBundle(mt.s||mt.b||'',kind,imgs,+mt.i||0);
+      var lbl=KL[kind];
+      toast('\u2713 '+imgs.length+(imgs.length>1?' files':' file')+' received ('+lbl+')');
+      say('ok','\u2713 '+imgs.length+(imgs.length>1?' files':' file')+' received in the Received panel. Tap one to open it in the cropper.');
+      if(ov.classList.contains('open'))setTimeout(function(){ov.classList.remove('open')},900);
+    }catch(e){
+      console.error('QR file (offline)',e);
+      say('err','The file could not be opened. Please send it again from the phone.');
+      toast('The QR file could not be opened');
+    }
+  }
+
+  function listen(){
+    if(es){es.close();es=null}
+    if(isOff()){lanStart();return}
+    lanStop();
+    if(!S||!window.EventSource)return;
+    var since=Math.max(lastTs,Math.floor(Date.now()/1000)-300);
+    es=new EventSource(RELAY+'/'+S.topic+'/sse?since='+since);
+    es.onopen=function(){setLive(true)};
+    es.onerror=function(){setLive(false)};
+    es.onmessage=function(ev){chain=chain.then(function(){return onMessage(ev)}).catch(function(){})};
+  }
+
+  function validHost(v){return /^https:\/\/[^\s#]+$/i.test(v)}
+
+  function printCard(){
+    if(!S||!qrReady())return;
+    var PT=function(x){var o=(window.__tr?window.__tr(x):x);return String(o).replace(/&/g,'&amp;').replace(/</g,'&lt;')};
+    var data;
+    try{var cv=document.createElement('canvas');drawQR(cv,scanUrl(),1200);data=cv.toDataURL('image/png')}catch(e){return}
+    var w=window.open('','_blank');
+    if(!w){alert('The print window was blocked. Allow pop-ups in the browser and try again.');return}
+    var off=isOff();
+    var T=(typeof PT==='function')?PT:function(x){return String(x)};
+    var c1=off?'#15803d':'#2269e8',c2=off?'#0d9488':'#7c3aed',soft=off?'#ecfdf5':'#eef4ff';
+    var logo=off
+      ?'<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10.5 10.5 0 0 1 14 0M8.3 16a6 6 0 0 1 7.4 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="19.6" r="1.9" fill="#fff"/></svg>'
+      :'<svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="9.2" fill="none" stroke="#fff" stroke-width="2"/><path d="M2.8 12h18.4M12 2.8c3.4 3.2 3.4 15.2 0 18.4M12 2.8c-3.4 3.2-3.4 15.2 0 18.4" fill="none" stroke="#fff" stroke-width="1.7"/></svg>';
+    var grad='linear-gradient(135deg,'+c1+','+c2+')';
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+T('Print Scanner')+'</title><style>'
+      +'@page{size:4in 6in;margin:0}*{box-sizing:border-box}'
+      +'html,body{margin:0;padding:0;width:4in;height:6in;background:#fff}'
+      +'body{font-family:Arial,"Segoe UI","Nirmala UI","Mangal","Noto Sans",sans-serif;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+      +'.card{width:4in;height:6in;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;overflow:hidden;background:linear-gradient(180deg,#fff 0%,'+soft+' 100%)}'
+      +'.top{width:100%;padding:.2in .25in .18in;color:#fff;background:'+grad+';border-radius:0 0 .3in .3in}'
+      +'.badge{display:inline-flex;align-items:center;gap:.09in;background:#fff;color:'+c1+';border-radius:99px;padding:.05in .17in .05in .06in;font-weight:800;font-size:11pt;letter-spacing:.06em}'
+      +'.lg{display:inline-block;width:.34in;height:.34in;border-radius:50%;background:'+grad+';padding:.055in}'
+      +'h1{margin:.09in 0 0;font-size:25pt;line-height:1.05;font-weight:800;letter-spacing:-.01em;color:#fff}'
+      +'.sub{margin:.05in 0 0;font-size:10.5pt;color:rgba(255,255,255,.93)}'
+      +'.qrf{width:2.98in;height:2.98in;padding:.075in;border-radius:.17in;background:'+grad+'}'
+      +'.qr{width:100%;height:100%;background:#fff;border-radius:.1in;padding:.07in}'
+      +'.qr img{display:block;width:100%;height:100%;image-rendering:pixelated}'
+      +'ol{margin:0;padding:0 .25in;list-style:none;font-size:10pt;line-height:1.3;text-align:left}'
+      +'li{display:flex;gap:.09in;align-items:center;margin:.03in 0}'
+      +'li b{flex:none;width:.22in;height:.22in;border-radius:50%;color:#fff;font-size:9pt;line-height:.22in;text-align:center}'
+      +'li:nth-child(1) b{background:#f97316}li:nth-child(2) b{background:#8b5cf6}li:nth-child(3) b{background:#10b981}'
+      +'.foot{width:100%;margin:0;padding:.075in .2in;font-size:8.5pt;font-weight:700;color:#fff;background:'+grad+'}'
+      +'</style></head><body><div class="card"><div class="top"><div class="badge"><span class="lg">'+logo+'</span><span>'+T(off?'OFFLINE SCANNER':'ONLINE SCANNER')+'</span></div><h1>'+T('Scan & Send')+'</h1><p class="sub">'+T('Send a photo or document from your phone')+'</p></div>'
+      +'<div class="qrf"><div class="qr"><img id="q" alt="QR" src="'+data+'"></div></div>'
+      +'<ol><li><b>1</b><span>'+T('Point your phone camera at the QR')+'</span></li><li><b>2</b><span>'+T('Choose Passport Photos, ID Cards or Documents (A4)')+'</span></li><li><b>3</b><span>'+T('Pick from Camera or Gallery, then tap \u201cSend to Shop\u201d')+'</span></li></ol>'
+      +'<p class="foot">'+T(off?'Works on the shop WiFi only. Stay connected to the shop WiFi.':'Your files are locked (encrypted) and go straight to the shop computer')+'</p></div>'
+      +'<script>(function(){var i=document.getElementById("q");function go(){setTimeout(function(){window.print()},250)}if(i.complete)go();else i.onload=go})();<\/script></body></html>');
+    w.document.close();
+  }
+
+  function openWin(){ov.classList.add('open');render();if(isOff())lanInfo().then(render)}
+  function closeWin(){ov.classList.remove('open')}
+
+  $('qsModeOn').addEventListener('click',function(){setMode('online')});
+  $('qsModeOff').addEventListener('click',function(){setMode('offline')});
+  btn.addEventListener('click',openWin);
+  $('qsClose').addEventListener('click',closeWin);
+  $('qsCopy').addEventListener('click',function(){var u=scanUrl();function ok(){toast('\u2713 Link copied')}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,function(){window.prompt('Copy this link:',u)})}else{window.prompt('Copy this link:',u)}});
+  $('qsClose2').addEventListener('click',closeWin);
+  ov.addEventListener('click',function(e){if(e.target===ov)closeWin()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeWin()});
+  $('qsPrint').addEventListener('click',printCard);
+  $('qsSave').addEventListener('click',function(){
+    if(!S)return;
+    var v=$('qsHost').value.trim();
+    if(!validHost(v)){say('err','The link must start with https:// (for example https://your-name.netlify.app/sender.html).');return}
+    S.host=v;save();render();
+  });
+  $('qsReset').addEventListener('click',async function(){
+    if(!S||!confirm('Creating a new QR will stop the old printed QR from working. Create a new QR?'))return;
+    await newKeys(S&&S.host||'',true);if(isOff())await lanInfo(true);lastTs=0;seen=[];try{localStorage.removeItem(LS_SEEN)}catch(e){}
+    listen();render();
+  });
+
+  (async function init(){
+    if(!(window.crypto&&crypto.subtle)){
+      btn.addEventListener('click',function(){say('err','Secure QR does not work in this browser. Open the tool in Chrome.')});
+      return;
+    }
+    try{var o=JSON.parse(localStorage.getItem(LS_SEEN)||'null');if(o){seen=o.ids||[];lastTs=o.ts||0}}catch(e){}
+    try{await ensureKeys();listen()}catch(e){console.error('QR init',e)}
+    /* pick up a changed key/link made in the other window (file:// <-> Scan Bridge) */
+    setInterval(async function(){
+      if(document.hidden)return;
+      var b=await bGet();
+      if(!b||b==='empty'||!S)return;
+      if(b.topic===S.topic&&b.pub===S.pub&&b.host===S.host&&(b.mode||'online')===(S.mode||'online'))return;
+      var changed=b.topic!==S.topic||b.pub!==S.pub,mchg=(b.mode||'online')!==(S.mode||'online');
+      S=b;save(true);
+      if(changed){lastTs=0;seen=[];try{localStorage.removeItem(LS_SEEN)}catch(e){}listen()}else if(mchg){listen();if(isOff())lanInfo().then(render)}
+      if(ov.classList.contains('open'))render();
+    },5000);
+  })();
+})();
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),fallback=$('cameraInput'),topBtn=$('camTop'),live=$('camLive'),video=$('clVideo');
+const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+let stream=null,facing=mobile?'environment':'user',devices=[],devIdx=0;
+function stop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null}
+function closeCam(){stop();live.classList.remove('open','err');topBtn.classList.remove('live')}
+function showErr(e){
+  const n=e&&e.name||'';stop();live.classList.add('open','err');topBtn.classList.add('live');
+  let t,steps;
+  if(n==='NotAllowedError'||n==='SecurityError'){t='Camera permission is blocked';steps=['Click the camera icon in the browser address bar and choose <b>Allow</b>.','In Windows Settings &rarr; Privacy &amp; security &rarr; Camera, turn ON <b>Camera access</b> and <b>Let desktop apps access your camera</b>.']}
+  else if(n==='NotReadableError'){t='The camera is being used by another app';steps=['Close Zoom / Meet / Teams / the Camera app.','Then click <b>Try again</b> below.']}
+  else{t='Chrome could not find a webcam on this computer';steps=['Is a USB webcam connected? Desktop PCs often have no built-in webcam.','Windows Settings &rarr; Privacy &amp; security &rarr; Camera: turn ON <b>Camera access</b>.','Then click <b>Try again</b> below.']}
+  $('clMsg').innerHTML='<b>'+t+'</b><ol>'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="cl-wait">&#9203; This starts automatically as soon as a webcam is connected or turned ON.</div><button type="button" id="clRetry">Try again</button> <button type="button" id="clCancel">Close</button>';
+  $('clRetry').onclick=()=>start();$('clCancel').onclick=closeCam;
+}
+async function getStream(v){
+  try{return await navigator.mediaDevices.getUserMedia({video:v,audio:false})}
+  catch(e){if(e&&(e.name==='NotFoundError'||e.name==='OverconstrainedError'))return await navigator.mediaDevices.getUserMedia({video:true,audio:false});throw e}
+}
+async function start(){
+  stop();
+  try{
+    const v=mobile?{facingMode:{ideal:facing},width:{ideal:2560},height:{ideal:1920}}
+      :(devices[devIdx]?{deviceId:{exact:devices[devIdx].deviceId},width:{ideal:1920},height:{ideal:1080}}:{width:{ideal:1920},height:{ideal:1080}});
+    stream=await getStream(v);
+    if(!mobile&&!devices.length){devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+      const cur=stream.getVideoTracks()[0].getSettings().deviceId;devIdx=Math.max(0,devices.findIndex(d=>d.deviceId===cur))}
+    video.srcObject=stream;video.classList.toggle('mirror',!mobile||facing==='user');await video.play().catch(()=>{});
+    $('clFlip').style.display=(!mobile&&devices.length<2)?'none':'';
+    live.classList.remove('err');live.classList.add('open');topBtn.classList.add('live');
+  }catch(e){if(mobile){closeCam();fallback.click()}else showErr(e)}
+}
+topBtn.addEventListener('click',()=>{
+  if(live.classList.contains('open')){closeCam();return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    if(mobile)fallback.click();else alert('This browser does not support the camera. Open the tool in Chrome or Edge (https or localhost).');return}
+  start();
+});
+$('clFlip').addEventListener('click',()=>{if(mobile)facing=facing==='environment'?'user':'environment';else devIdx=(devIdx+1)%devices.length;start()});
+$('clClose').addEventListener('click',closeCam);
+$('clShot').addEventListener('click',()=>{
+  if(!video.videoWidth)return;
+  const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;
+  c.getContext('2d').drawImage(video,0,0,c.width,c.height);              /* saved photo is not mirrored */
+  c.toBlob(b=>{if(!b)return;closeCam();window.__studioLoad(new File([b],'webcam-photo-'+Date.now()+'.jpg',{type:'image/jpeg'}))},'image/jpeg',.95);
+});
+fallback.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f){window.__studioLoad(f);fallback.value=''}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&live.classList.contains('open'))closeCam()});
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(live.classList.contains('err'))start()});
+})();
+
+</script>
+<script>
+(function(){
+const g=id=>document.getElementById(id);
+/* every source (webcam, WhatsApp, QR tray, printer scan) feeds the same loader as the "Choose a file" button */
+window.__studioLoad=function(f){
+  if(!f)return;load(f);
+  if(window.matchMedia&&matchMedia('(max-width:900px)').matches){const s=g('stage');if(s)s.scrollIntoView({behavior:'smooth',block:'center'})}
+};
+/* ---- WhatsApp: opens WhatsApp Web; Ctrl+V anywhere on the page pastes a copied photo (phones open the file picker instead) ---- */
+const isPhone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+g('waTop').addEventListener('click',()=>{
+  if(isPhone){g('file').click();return}
+  const w=480,h=Math.min(720,(screen.availHeight||800)-80),l=Math.max(0,(screen.availWidth||1200)-w-20);
+  const win=window.open('https://web.whatsapp.com/','whatsappPopup','popup=yes,width='+w+',height='+h+',left='+l+',top=40,resizable=yes,scrollbars=yes');
+  if(!win)window.open('https://web.whatsapp.com/','_blank');else{try{win.focus()}catch(e){}}
+});
+window.addEventListener('paste',e=>{
+  const el=e.target,tag=el&&el.tagName;
+  if((tag==='INPUT'&&el.type!=='file')||tag==='TEXTAREA'||(el&&el.isContentEditable))return;
+  const cd=e.clipboardData;if(!cd)return;
+  const want=f=>/^image\//i.test(f.type||'')||/pdf/i.test(f.type||'')||/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|pdf)$/i.test(f.name||'');
+  let files=[];
+  if(cd.files&&cd.files.length)files=[...cd.files].filter(want);
+  if(!files.length&&cd.items)for(let i=0;i<cd.items.length;i++)if(cd.items[i].kind==='file'){const f=cd.items[i].getAsFile();if(f&&want(f))files.push(f)}
+  if(!files.length)return;
+  e.preventDefault();
+  if(window.__studioPick)window.__studioPick(files);else window.__studioLoad(files[0]);
+});
+/* ---- Scan from printer (Scan Bridge on this PC) ---- */
+g('scanPrinter').addEventListener('click',async function(){
+  const btn=this,msg=g('upmsg'),onBridge=/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  btn.disabled=true;msg.hidden=false;msg.textContent='Scanning from printer… please wait up to 30 seconds.';
+  try{
+    const res=await fetch(onBridge?'/api/scan':'http://127.0.0.1:8765/api/scan');
+    if(res.status===204){msg.textContent='Scan cancelled.';return}
+    if(!res.ok)throw new Error(await res.text());
+    const blob=await res.blob();
+    if(!blob.size||!blob.type.startsWith('image/'))throw new Error('No image data received from the scanner.');
+    window.__studioLoad(new File([blob],'printer-scan-'+Date.now()+(blob.type.indexOf('png')>=0?'.png':'.jpg'),{type:blob.type}));
+    msg.textContent='Scan received from printer.';
+  }catch(err){
+    console.error(err);const m=err.message||'Check the local scanner connection.';
+    msg.textContent=!onBridge?'Scanner bridge not reachable. Close this page, double-click the Scan Bridge start file (it opens http://127.0.0.1:8765/ by itself) and scan from that page.':/busy/i.test(m)?'The scanner is busy. Close Epson Scan or NAPS2, turn the scanner off for 10 seconds, then turn it on and try again.':'Scanner connection failed: '+m;
+  }finally{btn.disabled=false}
+});
+/* ---- AI Pro: uses the PC background server (bg_server.py, port 5005) when it is running; otherwise the original remove.bg key flow ---- */
+const proBtn=g('aiPro'),origPro=proBtn.onclick,BGS='http://127.0.0.1:5005';
+proBtn.onclick=async function(ev){
+  if(typeof work==='undefined'||!work){toast('Choose a photo first.');return}
+  let up=false;
+  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),900);const pr=await fetch(BGS+'/ping',{signal:c.signal,cache:'no-store'});clearTimeout(t);up=pr.ok}catch(e){}
+  if(!up){return origPro?origPro.call(proBtn,ev):undefined}
+  busy(1,'Removing background (PC server)...');
+  try{
+    const k=Math.min(1,1600/Math.max(work.width,work.height)),w=Math.round(work.width*k),h=Math.round(work.height*k),s=cv(w,h);
+    s.getContext('2d').drawImage(work,0,0,w,h);
+    const fd=new FormData();fd.append('image_file',await toBlob(s,'image/jpeg',.92),'photo.jpg');
+    const r=await fetch(BGS+'/remove',{method:'POST',body:fd});if(!r.ok)throw new Error('PC server error '+r.status);
+    const bm=await createImageBitmap(await r.blob()),out=cv(work.width,work.height),og=out.getContext('2d');
+    og.drawImage(work,0,0);og.globalCompositeOperation='destination-in';og.imageSmoothingQuality='high';og.drawImage(bm,0,0,out.width,out.height);og.globalCompositeOperation='source-over';
+    setCut(out,'Background removed (PC server)');
+  }catch(e){console.error(e);toast('PC server failed: '+(e.message||e)+'. Press AI Local instead.')}
+  busy(0,'Ready');
+};
+})();
+
+</script>
+<script>
+/* ===== RESTART SERVERS button: BG server + offline server + Scan Bridge sab ek click me dobara start ===== */
+(function(){
+  const css=document.createElement('style');
+  css.textContent='#rsBtn{position:fixed;left:14px;bottom:14px;z-index:9000;border:0;border-radius:999px;padding:10px 16px;font:700 13px system-ui,sans-serif;color:#fff;background:#b45309;box-shadow:0 3px 12px rgba(0,0,0,.3);cursor:pointer}'
+  +'#rsBtn[disabled]{opacity:.75;cursor:wait}#rsBtn.ok{background:#16a34a}#rsBtn.bad{background:#dc2626}';
+  document.head.appendChild(css);
+  const b=document.createElement('button');b.id='rsBtn';b.type='button';b.title='BG server, offline server aur Scan Bridge dobara start karein';
+  const base='Restart Servers',RI='<span class="btile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></span>';function set(txt,cls){b.innerHTML=RI+'<span class="btxt"></span>';b.lastChild.textContent=txt;b.className=cls||''}set(base);document.body.appendChild(b);
+  const BG='http://127.0.0.1:5005';
+  const alive=async()=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),1200);const r=await fetch(BG+'/ping',{cache:'no-store',signal:c.signal});clearTimeout(t);return r.ok}catch(e){return false}};
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  b.onclick=async()=>{
+    if(b.disabled)return;b.disabled=true;set('Restarting…');
+    try{
+      if(!await alive()){            // server chal hi nahi raha: bgserver:// link se start karne ki koshish
+        set('Server band hai – start kar raha hoon…');
+        try{location.href='bgserver://start'}catch(e){}
+      }else{
+        const r=await fetch(BG+'/restart',{method:'POST'});
+        if(!r.ok){set('Restart nahi hua ('+r.status+')','bad');b.disabled=false;setTimeout(()=>set(base),5000);return}
+        await sleep(3500);           // purana server band hone do
+      }
+      const t0=Date.now();
+      while(Date.now()-t0<120000){
+        const s=Math.round((Date.now()-t0)/1000);set('Servers start ho rahe hain… '+s+' s');
+        if(await alive()){set('✓ Servers ready','ok');b.disabled=false;setTimeout(()=>set(base),4000);return}
+        await sleep(1500)}
+      set('Start nahi hua – scan_bridge.bat chalayein','bad')
+    }catch(e){set('Restart fail – scan_bridge.bat chalayein','bad')}
+    b.disabled=false;setTimeout(()=>set(base),7000)
+  };
+})();
+
+</script>
+<script>
+/* Crop Preview empty state: quick add buttons, drag & drop, hides itself once a file is loaded */
+(function(){
+  var $=function(i){return document.getElementById(i)},card=$('wsCrop'),emp=$('empC');
+  if(!card||!emp)return;
+  var s1=$('s1');
+  function loaded(){return !!s1&&s1.textContent.trim()!=='-'}
+  function sync(){card.classList.toggle('empty-on',!loaded())}
+  if(s1)new MutationObserver(sync).observe(s1,{childList:true,characterData:true,subtree:true});
+  sync();
+  emp.querySelectorAll('[data-src]').forEach(function(a){
+    var src=document.querySelector('#'+a.getAttribute('data-src')+' svg');
+    if(src)a.appendChild(src.cloneNode(true));
+  });
+  emp.querySelectorAll('[data-fwd]').forEach(function(b){
+    b.addEventListener('click',function(){var t=$(b.getAttribute('data-fwd'));if(t)t.click();});
+  });
+  ['dragenter','dragover'].forEach(function(ev){emp.addEventListener(ev,function(e){e.preventDefault();emp.classList.add('over');});});
+  emp.addEventListener('dragleave',function(e){if(!emp.contains(e.relatedTarget))emp.classList.remove('over');});
+  emp.addEventListener('drop',function(e){
+    e.preventDefault();emp.classList.remove('over');
+    var d=$('drop');if(d&&d.ondrop)d.ondrop({preventDefault:function(){},dataTransfer:e.dataTransfer});
+  });
+})();
+</script>
+<script>(function(){var b=document.getElementById('chgFile'),f=document.getElementById('file');if(b&&f)b.addEventListener('click',function(){f.click();});})();</script><script>(function(){var b=document.getElementById('rsBtn'),l=document.querySelector('.left');if(b&&l)l.appendChild(b);})();</script><script>(function(){
+  var l=document.querySelector('.left');if(!l)return;
+  function fit(){
+    var els=[].slice.call(l.querySelectorAll(':scope>.card.ac:not([hidden])')).concat([document.getElementById('rsBtn')]).filter(Boolean),w=0;
+    els.forEach(function(e){
+      var o=e.style.width,m=e.style.maxWidth,mw=e.style.minWidth;
+      e.style.width='max-content';e.style.maxWidth='none';e.style.minWidth='0';
+      var cl=e.classList.contains('open');if(cl)e.classList.remove('open');
+      w=Math.max(w,Math.ceil(e.getBoundingClientRect().width));
+      if(cl)e.classList.add('open');e.style.width=o;e.style.maxWidth=m;e.style.minWidth=mw;
+    });
+    if(w)l.style.setProperty('--pillw',Math.min(w+6,300)+'px');
+  }
+  fit();window.addEventListener('load',fit);window.addEventListener('resize',fit);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+})();</script></body></html>

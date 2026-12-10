@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application Letter Generator</title>
+<style>
+:root{
+  --bg:#f3f5f9; --card:#fff; --ink:#1b2430; --muted:#5b6678; --line:#d8dee8;
+  --primary:#1d4e89; --primary-d:#163c6a; --primary-l:#e8f0fa; --accent:#0f766e;
+  --danger:#b42318; --danger-l:#fdecea; --warn-l:#fff6e0; --warn:#8a5a00;
+  --radius:10px;
+  --ui:"Segoe UI","Noto Sans","Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --letter:"Noto Serif","Noto Serif Devanagari","Nirmala UI",Mangal,"Times New Roman",Georgia,serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.55}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;background:var(--primary);color:#fff;padding:10px 14px;border-radius:6px;z-index:20}
+.skip:focus{top:8px}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+header.top{background:var(--primary);color:#fff}
+.top-in{max-width:1500px;margin:0 auto;padding:14px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top h1{margin:0;font-size:1.35rem;letter-spacing:.2px}
+.top p{margin:2px 0 0;font-size:.9rem;opacity:.9}
+.lang{display:inline-flex;border:1px solid rgba(255,255,255,.6);border-radius:8px;overflow:hidden}
+.lang button{background:transparent;color:#fff;border:0;padding:9px 16px;min-height:44px;font:inherit;cursor:pointer}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--primary);font-weight:600}
+main{max-width:1500px;margin:0 auto;padding:18px 20px 40px;display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:1000px){main{grid-template-columns:290px minmax(0,1fr)}.col-prev{grid-column:1 / -1}}
+@media(min-width:1280px){main{grid-template-columns:290px minmax(0,1fr) minmax(0,1.05fr)}.col-prev{grid-column:auto;position:sticky;top:14px;align-self:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.card h2{margin:0 0 10px;font-size:1.05rem;color:var(--primary-d)}
+.card h3{margin:18px 0 8px;font-size:.95rem;text-transform:none;color:var(--primary-d);border-bottom:1px solid var(--line);padding-bottom:5px}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.cats button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px;min-height:48px;font:inherit;cursor:pointer;font-weight:600;color:var(--ink)}
+.cats button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.types{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.types button{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 11px;font:inherit;cursor:pointer;color:var(--ink)}
+.types button:hover{background:var(--primary-l)}
+.types button[aria-current="true"]{background:var(--primary-l);border-color:var(--primary);box-shadow:inset 3px 0 0 var(--primary)}
+.types .t{display:block;font-weight:600;font-size:.95rem}
+.types .d{display:block;font-size:.8rem;color:var(--muted)}
+.topicbox{background:var(--primary-l);border:1px solid #c5d8ef;border-radius:8px;padding:12px 14px;margin-bottom:6px}
+.topicbox label{display:block;font-weight:700;color:var(--primary-d);margin-bottom:5px}
+.topicbox select{width:100%;font:inherit;min-height:46px;border:2px solid var(--primary);border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink)}
+.topichint{font-size:.82rem;color:var(--muted);margin-top:5px}
+.note{background:var(--warn-l);border:1px solid #f0d9a0;color:var(--warn);border-radius:8px;padding:10px 12px;font-size:.85rem;margin-top:14px}
+.priv{background:var(--primary-l);border:1px solid #c5d8ef;color:var(--primary-d);border-radius:8px;padding:10px 12px;font-size:.85rem;margin-top:14px}
+.grid2{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}.grid2 .wide{grid-column:1 / -1}}
+.field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+.req{color:var(--danger)}
+.field input,.field select,.field textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #aab4c3;border-radius:8px;padding:10px 11px;min-height:44px}
+.field textarea{resize:vertical}
+.field input[aria-invalid="true"],.field select[aria-invalid="true"],.field textarea[aria-invalid="true"]{border-color:var(--danger);background:var(--danger-l)}
+.err{color:var(--danger);font-size:.84rem;margin-top:3px;min-height:0}
+.errsum{background:var(--danger-l);border:1px solid #f2b8b2;border-radius:8px;padding:10px 14px;margin-bottom:14px;color:var(--danger)}
+.errsum ul{margin:6px 0 0;padding-left:20px}
+.errsum a{color:var(--danger);text-decoration:underline;cursor:pointer}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.btn{font:inherit;min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid var(--primary);background:#fff;color:var(--primary);cursor:pointer;font-weight:600}
+.btn:hover:not(:disabled){background:var(--primary-l)}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--primary-d)}
+.btn.ghost{border-color:var(--line);color:var(--ink)}
+.btn.danger{border-color:#e3a39c;color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#letter{width:100%;min-height:520px;font-family:var(--letter);font-size:1.02rem;line-height:1.75;border:1px solid #aab4c3;border-radius:8px;padding:18px 20px;background:#fffefb;color:#111;resize:vertical}
+#letter:disabled{background:#f5f6f8}
+.empty{color:var(--muted);font-size:.9rem;margin:0 0 10px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1b2430;color:#fff;padding:10px 16px;border-radius:8px;font-size:.9rem;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.toast.show{opacity:1}
+footer{max-width:1500px;margin:0 auto;padding:0 20px 28px;color:var(--muted);font-size:.82rem}
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block;white-space:pre-wrap;font-family:var(--letter);font-size:12pt;line-height:1.6;color:#000;padding:0}
+  @page{margin:22mm}
+}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#formCard" data-i18n="skip">Skip to form</a>
+<header class="top">
+  <div class="top-in">
+    <div>
+      <h1>Application Letter Generator</h1>
+      <p data-i18n="subtitle">Formal application and request letters for government and private sector</p>
+    </div>
+    <div class="lang" role="group" aria-label="Language / भाषा">
+      <button type="button" id="lang-en" aria-pressed="true" lang="en">English</button>
+      <button type="button" id="lang-hi" aria-pressed="false" lang="hi">हिन्दी</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <aside class="card" aria-labelledby="h-cat">
+    <h2 id="h-cat" data-i18n="hCat">1. Category and type</h2>
+    <div class="cats" id="cats" role="group" aria-labelledby="h-cat"></div>
+    <ul class="types" id="types" aria-label="Application types"></ul>
+    <div class="priv" role="note"><strong data-i18n="privT">Privacy</strong><br><span data-i18n="privB"></span></div>
+  </aside>
+
+  <section class="card" id="formCard" aria-labelledby="h-form">
+    <h2 id="h-form"><span data-i18n="hForm">2. Details</span>: <span id="curTypeName"></span></h2>
+    <div id="errSummary" class="errsum" role="alert" tabindex="-1" hidden></div>
+    <form id="form" novalidate autocomplete="on"></form>
+    <div class="actions">
+      <button type="button" class="btn primary" id="btnGen" data-i18n="generate">Generate</button>
+      <button type="button" class="btn" id="btnSample" data-i18n="sample">Fill sample data</button>
+      <button type="button" class="btn ghost" id="btnResetForm" data-i18n="resetForm">Reset form</button>
+    </div>
+  </section>
+
+  <section class="card col-prev" id="previewCard" aria-labelledby="h-prev">
+    <h2 id="h-prev" data-i18n="hPrev">3. Letter preview (editable)</h2>
+    <div class="toolbar">
+      <button type="button" class="btn primary" id="btnRegen" disabled data-i18n="regenerate">Regenerate</button>
+      <button type="button" class="btn" id="btnCopy" disabled data-i18n="copy">Copy</button>
+      <button type="button" class="btn" id="btnPrint" disabled data-i18n="print">Print</button>
+      <button type="button" class="btn" id="btnTxt" disabled data-i18n="download">Download as TXT</button>
+      <button type="button" class="btn danger" id="btnResetLetter" disabled data-i18n="resetLetter">Reset letter</button>
+    </div>
+    <p class="empty" id="emptyMsg" data-i18n="empty"></p>
+    <label for="letter" class="sr" data-i18n="letterLabel">Generated letter text (you can edit it)</label>
+    <textarea id="letter" disabled spellcheck="true"></textarea>
+    <div class="note" role="note"><strong data-i18n="verifyT">Please verify</strong><br><span data-i18n="verifyB"></span></div>
+  </section>
+</main>
+<footer data-i18n="footer"></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="printArea" aria-hidden="true"></div>
+
+<script>
+'use strict';
+/* ================= DATA + ENGINE (no DOM use) ================= */
+const S=(en,hi)=>({en,hi});
+const F=(id,type,en,hi,o)=>Object.assign({id,type,l:{en,hi}},o||{});
+const O=(v,en,hi)=>({v,l:{en,hi}});
+const lc=s=>(s||'').toLowerCase();
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+
+const MONTHS={
+  en:['January','February','March','April','May','June','July','August','September','October','November','December'],
+  hi:['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर']
+};
+function fmtDate(iso,lang){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); if(!m) return iso||'';
+  return `${+m[3]} ${MONTHS[lang][+m[2]-1]} ${m[1]}`;
+}
+function isoToday(off){
+  const d=new Date(); d.setDate(d.getDate()+(off||0));
+  const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+
+/* ---- common fields ---- */
+const COMMON_RECIP=[
+  F('recipientTitle','text','Recipient designation','प्राप्तकर्ता का पदनाम',{req:1,ph:S('e.g., The District Magistrate','जैसे: जिलाधिकारी महोदय')}),
+  F('orgName','text','Office / organisation','कार्यालय / संस्था',{req:1,ph:S('e.g., District Collectorate','जैसे: जिला कलेक्ट्रेट')}),
+  F('orgAddress','textarea','Office address (optional)','कार्यालय का पता (वैकल्पिक)',{rows:2,wide:1,s:S('Civil Lines, Lucknow - 226001','सिविल लाइंस, लखनऊ - 226001')})
+];
+const COMMON_APPL=[
+  F('name','text','Applicant name','आवेदक का नाम',{req:1,ac:'name',s:S('Rahul Sharma','राहुल शर्मा')}),
+  F('phone','tel','Mobile number (optional)','मोबाइल नंबर (वैकल्पिक)',{ac:'tel',s:'9876543210'}),
+  F('address','textarea','Applicant address','आवेदक का पता',{req:1,rows:2,wide:1,ac:'street-address',s:S('12, Gandhi Nagar, Lucknow, Uttar Pradesh - 226001','12, गांधी नगर, लखनऊ, उत्तर प्रदेश - 226001')}),
+  F('email','email','Email (optional)','ईमेल (वैकल्पिक)',{ac:'email',s:'rahul.sharma@example.com'}),
+  F('place','text','Place (optional)','स्थान (वैकल्पिक)',{s:S('Lucknow','लखनऊ')}),
+  F('date','date','Date','दिनांक',{req:1,s:0})
+];
+const COMMON_EXTRA=[
+  F('subject','text','Subject (optional)','विषय (वैकल्पिक)',{wide:1,hint:S('Leave blank to generate it automatically.','खाली छोड़ने पर विषय अपने-आप बन जाएगा।')}),
+  F('details','textarea','Additional details (optional)','अतिरिक्त विवरण (वैकल्पिक)',{rows:3,wide:1,hint:S('Added to the end of the letter body as written.','जैसा लिखेंगे, वैसा ही पत्र के अंत में जुड़ेगा।')}),
+  F('enclosures','textarea','Enclosures (one per line, optional)','संलग्नक (प्रति पंक्ति एक, वैकल्पिक)',{rows:3,wide:1,s:S('Copy of ID proof\nSupporting documents','पहचान पत्र की प्रति\nसहायक दस्तावेज़')})
+];
+
+/* ---- application types ---- */
+const TYPES=[
+/* ============ GOVERNMENT ============ */
+{id:'gov_leave',cat:'gov',t:S('Leave application','अवकाश हेतु आवेदन'),d:S('Casual, earned, medical or other leave','आकस्मिक, अर्जित, चिकित्सा या अन्य अवकाश'),
+ cs:{recipientTitle:S('The Head of Office','कार्यालय अध्यक्ष महोदय'),orgName:S('District Collectorate','जिला कलेक्ट्रेट')},
+ fields:[
+  F('designation','text','Your designation / post','आपका पदनाम',{req:1,s:S('Senior Clerk','वरिष्ठ लिपिक')}),
+  F('empId','text','Employee ID (optional)','कर्मचारी आईडी (वैकल्पिक)',{s:'EMP/2041'}),
+  F('leaveType','select','Type of leave','अवकाश का प्रकार',{req:1,s:'casual',options:[O('casual','Casual leave','आकस्मिक अवकाश'),O('earned','Earned leave','अर्जित अवकाश'),O('medical','Medical leave','चिकित्सा अवकाश'),O('other','Leave','अवकाश')]}),
+  F('fromDate','date','Leave from','अवकाश प्रारंभ',{req:1,s:7}),
+  F('toDate','date','Leave up to','अवकाश समाप्ति',{req:1,s:9}),
+  F('reason','textarea','Reason','कारण',{req:1,rows:3,wide:1,s:S('attending a family function out of station','परिवार के एक समारोह में बाहर जाना है')}),
+  F('leaveAddr','text','Address during leave (optional)','अवकाश के दौरान पता (वैकल्पिक)',{wide:1,s:S('Kanpur, Uttar Pradesh','कानपुर, उत्तर प्रदेश')})
+ ],
+ subject:v=>S(`Application for ${lc(v.leaveType)} from ${v.fromDate} to ${v.toDate}`,`${v.fromDate} से ${v.toDate} तक ${v.leaveType} हेतु आवेदन`),
+ body:v=>({
+  en:[`I, ${v.name}, am working as ${v.designation}${v.empId?` (Employee ID: ${v.empId})`:''} in your office. I respectfully request that you kindly grant me ${lc(v.leaveType)} for ${v.days} day${v.days>1?'s':''}, from ${v.fromDate} to ${v.toDate}, for the following reason: ${v.reason}.`,
+      v.leaveAddr&&`During the leave, I can be contacted at ${v.leaveAddr}.`,
+      `I shall resume my duties immediately after the leave period. I shall be grateful if the leave is kindly sanctioned.`],
+  hi:[`मैं, ${v.name}, आपके कार्यालय में ${v.designation}${v.empId?` (कर्मचारी आईडी: ${v.empId})`:''} के पद पर कार्यरत हूँ। निवेदन है कि मुझे ${v.fromDate} से ${v.toDate} तक, कुल ${v.days} दिन का ${v.leaveType}, निम्नलिखित कारण से स्वीकृत करने की कृपा करें: ${v.reason}।`,
+      v.leaveAddr&&`अवकाश अवधि में मेरा संपर्क पता: ${v.leaveAddr}।`,
+      `अवकाश समाप्त होते ही मैं अपना कार्यभार ग्रहण कर लूँगा। अवकाश स्वीकृत करने की अति कृपा होगी।`]
+ })},
+
+{id:'gov_transfer',cat:'gov',t:S('Transfer / posting request','स्थानांतरण / पदस्थापन निवेदन'),d:S('Request for transfer or a preferred posting','स्थानांतरण या मनचाही पदस्थापना हेतु'),
+ cs:{recipientTitle:S('The Competent Authority','सक्षम अधिकारी महोदय'),orgName:S('Department of Revenue','राजस्व विभाग')},
+ fields:[
+  F('designation','text','Your designation / post','आपका पदनाम',{req:1,s:S('Junior Engineer','कनिष्ठ अभियंता')}),
+  F('empId','text','Employee ID (optional)','कर्मचारी आईडी (वैकल्पिक)',{s:'EMP/2041'}),
+  F('currentPost','text','Present place of posting','वर्तमान पदस्थापना स्थान',{req:1,s:S('Gorakhpur','गोरखपुर')}),
+  F('preferredPlace','text','Requested place of transfer / posting','स्थानांतरण / पदस्थापन का इच्छित स्थान',{req:1,s:S('Lucknow','लखनऊ')}),
+  F('serviceYears','text','Period at present posting (optional)','वर्तमान स्थान पर अवधि (वैकल्पिक)',{s:S('4 years','4 वर्ष')}),
+  F('reason','textarea','Grounds / reason','आधार / कारण',{req:1,rows:3,wide:1,s:S('medical treatment of a family member and care of aged parents','परिवार के सदस्य के इलाज तथा वृद्ध माता-पिता की देखभाल')})
+ ],
+ subject:v=>S(`Request for transfer / posting to ${v.preferredPlace}`,`${v.preferredPlace} में स्थानांतरण / पदस्थापन हेतु निवेदन`),
+ body:v=>({
+  en:[`I, ${v.name}, am presently working as ${v.designation}${v.empId?` (Employee ID: ${v.empId})`:''} at ${v.currentPost}${v.serviceYears?`, where I have been posted for ${v.serviceYears}`:''}.`,
+      `I respectfully request that I may kindly be considered for transfer / posting to ${v.preferredPlace} on the following grounds: ${v.reason}.`,
+      `I assure you that I shall continue to discharge my duties sincerely. I request you to kindly consider my request, subject to the applicable rules and administrative requirements.`],
+  hi:[`मैं, ${v.name}, वर्तमान में ${v.currentPost} में ${v.designation}${v.empId?` (कर्मचारी आईडी: ${v.empId})`:''} के पद पर कार्यरत हूँ${v.serviceYears?` और यहाँ ${v.serviceYears} से पदस्थ हूँ`:''}।`,
+      `निवेदन है कि निम्नलिखित आधारों पर मेरा स्थानांतरण / पदस्थापन ${v.preferredPlace} में करने पर कृपापूर्वक विचार किया जाए: ${v.reason}।`,
+      `मेरे द्वारा अपने कर्तव्यों का निर्वहन पूर्ण निष्ठा से किया जाता रहेगा। आपसे अनुरोध है कि लागू नियमों तथा प्रशासनिक आवश्यकताओं के अधीन मेरे निवेदन पर विचार करने की कृपा करें।`]
+ })},
+
+{id:'gov_joining',cat:'gov',t:S('Joining report','कार्यग्रहण (जॉइनिंग) रिपोर्ट'),d:S('Report of joining a new post','नए पद पर कार्यभार ग्रहण की सूचना'),
+ cs:{recipientTitle:S('The Head of Office','कार्यालय अध्यक्ष महोदय'),orgName:S('Office of the Chief Medical Officer','मुख्य चिकित्सा अधिकारी कार्यालय')},
+ fields:[
+  F('designation','text','Post joined','जिस पद पर कार्यभार ग्रहण किया',{req:1,s:S('Assistant Teacher','सहायक अध्यापक')}),
+  F('orderNo','text','Order / letter number','आदेश / पत्र संख्या',{req:1,s:'Appt/2026/145'}),
+  F('orderDate','date','Order date','आदेश की तिथि',{req:1,s:-10}),
+  F('joinDate','date','Date of joining','कार्यभार ग्रहण की तिथि',{req:1,s:0}),
+  F('shift','select','Forenoon / Afternoon (optional)','पूर्वाह्न / अपराह्न (वैकल्पिक)',{s:'fn',options:[O('fn','Forenoon','पूर्वाह्न'),O('an','Afternoon','अपराह्न')]}),
+  F('prevOffice','text','Previous office, if relieved from (optional)','पूर्व कार्यालय, जहाँ से कार्यमुक्त हुए (वैकल्पिक)',{s:S('Basic Shiksha Office, Kanpur','बेसिक शिक्षा कार्यालय, कानपुर')}),
+  F('joinOn','text','Basis of joining (optional)','कार्यभार ग्रहण का आधार (वैकल्पिक)',{s:S('fresh appointment','नवीन नियुक्ति')})
+ ],
+ subject:v=>S(`Joining report – ${v.designation}`,`कार्यग्रहण रिपोर्ट – ${v.designation}`),
+ body:v=>({
+  en:[`With reference to Order No. ${v.orderNo} dated ${v.orderDate}, I, ${v.name}, hereby report that I have joined the post of ${v.designation} in your office on ${v.joinDate}${v.shift?` (${lc(v.shift)})`:''}${v.joinOn?`, on ${v.joinOn}`:''}${v.prevOffice?`, after being relieved from ${v.prevOffice}`:''}.`,
+      `Kindly accept this joining report and take the necessary action in this regard.`],
+  hi:[`आदेश संख्या ${v.orderNo} दिनांक ${v.orderDate} के अनुपालन में मैंने, ${v.name}, दिनांक ${v.joinDate}${v.shift?` (${v.shift})`:''} को आपके कार्यालय में ${v.designation} के पद पर${v.joinOn?` ${v.joinOn} के आधार पर`:''} कार्यभार ग्रहण कर लिया है।${v.prevOffice?` पूर्व कार्यालय (जहाँ से कार्यमुक्ति हुई): ${v.prevOffice}।`:''}`,
+      `कृपया इस कार्यग्रहण रिपोर्ट को स्वीकार करते हुए आवश्यक कार्यवाही करने की कृपा करें।`]
+ })},
+
+{id:'gov_certificate',cat:'gov',t:S('Certificate / licence / pension / benefit','प्रमाण पत्र / लाइसेंस / पेंशन / लाभ'),d:S('Request to issue or grant a document or benefit','दस्तावेज़ या लाभ जारी / स्वीकृत करने हेतु'),
+ cs:{recipientTitle:S('The Tehsildar','तहसीलदार महोदय'),orgName:S('Tehsil Office','तहसील कार्यालय')},
+ fields:[
+  F('item','text','Certificate / licence / pension / benefit requested','माँगा गया प्रमाण पत्र / लाइसेंस / पेंशन / लाभ',{req:1,wide:1,ph:S('e.g., Income Certificate','जैसे: आय प्रमाण पत्र'),s:S('an Income Certificate','आय प्रमाण पत्र')}),
+  F('purpose','text','Purpose for which it is required','किस प्रयोजन हेतु आवश्यक है',{req:1,wide:1,s:S('submission with a scholarship application','छात्रवृत्ति आवेदन में प्रस्तुत करने')}),
+  F('refNo','text','Application / reference number (optional)','आवेदन / संदर्भ संख्या (वैकल्पिक)',{s:'APP/2026/8841'}),
+  F('idDoc','text','ID proof type and number (optional)','पहचान पत्र का प्रकार व संख्या (वैकल्पिक)',{s:S('Aadhaar ending 1234','आधार (अंतिम 4 अंक 1234)')})
+ ],
+ subject:v=>S(`Request for ${v.item}`,`${v.item} हेतु निवेदन`),
+ body:v=>({
+  en:[`I, ${v.name}, resident of ${v.address}, respectfully request that ${v.item} may kindly be issued / granted to me${v.refNo?` (Application / reference No.: ${v.refNo})`:''}.`,
+      `The same is required for ${v.purpose}.`,
+      v.idDoc&&`My identity details are: ${v.idDoc}.`,
+      `The necessary documents are enclosed herewith, and I shall furnish any further information or documents that may be required. I request you to kindly process this request at the earliest, as per the applicable rules.`],
+  hi:[`प्रार्थी ${v.name}, निवासी ${v.address}, का निवेदन है कि मुझे ${v.item} जारी / प्रदान करने की कृपा की जाए${v.refNo?` (आवेदन / संदर्भ संख्या: ${v.refNo})`:''}।`,
+      `यह ${v.purpose} हेतु आवश्यक है।`,
+      v.idDoc&&`मेरा पहचान विवरण: ${v.idDoc}।`,
+      `आवश्यक दस्तावेज़ संलग्न हैं तथा अपेक्षित अन्य जानकारी / दस्तावेज़ उपलब्ध कराए जाएँगे। आपसे अनुरोध है कि नियमानुसार इस निवेदन पर शीघ्र कार्यवाही करने की कृपा करें।`]
+ })},
+
+{id:'gov_complaint',cat:'gov',t:S('Complaint / appeal','शिकायत / अपील'),d:S('Complaint or appeal to a government office','सरकारी कार्यालय को शिकायत या अपील'),
+ cs:{recipientTitle:S('The Nodal Officer','नोडल अधिकारी महोदय'),orgName:S('Municipal Corporation','नगर निगम')},
+ fields:[
+  F('govKind','select','Type','प्रकार',{req:1,s:'complaint',options:[O('complaint','Complaint','शिकायत'),O('appeal','Appeal','अपील')]}),
+  F('matter','text','Matter in brief (one line)','विषय संक्षेप में (एक पंक्ति)',{req:1,wide:1,s:S('non-removal of garbage in Gandhi Nagar','गांधी नगर में कूड़ा न उठाया जाना')}),
+  F('facts','textarea','Facts / grounds','तथ्य / आधार',{req:1,rows:4,wide:1,s:S('Garbage has not been collected in our lane for the last two weeks, causing a health hazard for residents','हमारी गली में पिछले दो सप्ताह से कूड़ा नहीं उठाया गया है, जिससे निवासियों के स्वास्थ्य को खतरा है')}),
+  F('incidentDate','date','Date of incident (optional)','घटना की तिथि (वैकल्पिक)',{s:-14}),
+  F('incidentPlace','text','Place of incident (optional)','घटना स्थल (वैकल्पिक)',{s:S('Gandhi Nagar, Lucknow','गांधी नगर, लखनऊ')}),
+  F('priorAction','textarea','Earlier complaint / action taken (optional)','पूर्व शिकायत / की गई कार्यवाही (वैकल्पिक)',{rows:2,wide:1,s:S('Complaint No. 5521 was registered on the helpline last week','पिछले सप्ताह हेल्पलाइन पर शिकायत संख्या 5521 दर्ज कराई गई थी')}),
+  F('relief','textarea','Relief / action requested','अपेक्षित राहत / कार्यवाही',{req:1,rows:2,wide:1,s:S('Arrange regular garbage collection and take action on the delay','नियमित रूप से कूड़ा उठवाने की व्यवस्था तथा विलंब पर कार्यवाही की जाए')})
+ ],
+ subject:v=>S(`${cap(v.govKind)} regarding ${v.matter}`,`${v.matter} के संबंध में ${v.govKind}`),
+ body:v=>({
+  en:[`I, ${v.name}, resident of ${v.address}, wish to bring the following matter to your kind attention by way of this ${lc(v.govKind)}: ${v.matter}.`,
+      (v.incidentDate||v.incidentPlace)&&`The matter relates to ${[v.incidentDate&&`the date ${v.incidentDate}`,v.incidentPlace&&`the place ${v.incidentPlace}`].filter(Boolean).join(' and ')}.`,
+      `The facts are as follows: ${v.facts}.`,
+      v.priorAction&&`Details of earlier communication / action taken: ${v.priorAction}.`,
+      `I request the following relief / action: ${v.relief}.`,
+      `I request you to treat the matter as important and to kindly inform me of the action taken.`],
+  hi:[`मैं, ${v.name}, निवासी ${v.address}, इस ${v.govKind} के माध्यम से निम्नलिखित विषय आपके संज्ञान में लाना चाहता हूँ: ${v.matter}।`,
+      (v.incidentDate||v.incidentPlace)&&`यह प्रकरण ${[v.incidentDate&&`दिनांक ${v.incidentDate}`,v.incidentPlace&&`स्थान ${v.incidentPlace}`].filter(Boolean).join(' तथा ')} से संबंधित है।`,
+      `तथ्य इस प्रकार हैं: ${v.facts}।`,
+      v.priorAction&&`पूर्व पत्राचार / की गई कार्यवाही का विवरण: ${v.priorAction}।`,
+      `मेरा अनुरोध है कि निम्नलिखित राहत / कार्यवाही की जाए: ${v.relief}।`,
+      `कृपया इस प्रकरण को गंभीरता से लेते हुए की गई कार्यवाही से मुझे अवगत कराने की कृपा करें।`]
+ })},
+
+{id:'gov_rti',cat:'gov',t:S('Information request (RTI)','सूचना हेतु आवेदन (RTI)'),d:S('Request for information from a public authority','लोक प्राधिकारी से सूचना माँगने हेतु'),
+ cs:{recipientTitle:S('The Public Information Officer','जन सूचना अधिकारी'),orgName:S('Public Works Department','लोक निर्माण विभाग')},
+ fields:[
+  F('infoSought','textarea','Information sought (point-wise or in brief)','माँगी गई सूचना (बिंदुवार या संक्षेप में)',{req:1,rows:4,wide:1,s:S('Details of road repair works sanctioned in Ward 12 during 2024-25, including sanctioned amount and present status','वर्ष 2024-25 में वार्ड 12 में स्वीकृत सड़क मरम्मत कार्यों का विवरण, स्वीकृत राशि व वर्तमान स्थिति सहित')}),
+  F('period','text','Period concerned (optional)','संबंधित अवधि (वैकल्पिक)',{s:S('April 2024 to March 2025','अप्रैल 2024 से मार्च 2025')}),
+  F('feeDetail','text','Application fee details (optional)','आवेदन शुल्क का विवरण (वैकल्पिक)',{s:S('Paid through postal order no. 12A 345678','पोस्टल ऑर्डर संख्या 12A 345678 से जमा')})
+ ],
+ subject:()=>S('Application for information under the Right to Information Act, 2005','सूचना का अधिकार अधिनियम, 2005 के अंतर्गत सूचना हेतु आवेदन'),
+ body:v=>({
+  en:[`I, ${v.name}, resident of ${v.address}, am a citizen of India. Under the Right to Information Act, 2005, I request the following information:`,
+      `${v.infoSought}.`,
+      v.period&&`Period to which the information relates: ${v.period}.`,
+      v.feeDetail&&`Application fee details: ${v.feeDetail}.`,
+      `I request you to provide the information within the time limit prescribed under the Act. If any part of this application relates to another public authority, please transfer it as per the Act and inform me. If any further fee is payable, kindly intimate me.`],
+  hi:[`मैं, ${v.name}, निवासी ${v.address}, भारत का नागरिक हूँ। सूचना का अधिकार अधिनियम, 2005 के अंतर्गत मुझे निम्नलिखित सूचना उपलब्ध कराई जाए:`,
+      `${v.infoSought}।`,
+      v.period&&`सूचना से संबंधित अवधि: ${v.period}।`,
+      v.feeDetail&&`आवेदन शुल्क का विवरण: ${v.feeDetail}।`,
+      `अनुरोध है कि अधिनियम में निर्धारित समय-सीमा के भीतर सूचना उपलब्ध कराई जाए। यदि आवेदन का कोई भाग अन्य लोक प्राधिकारी से संबंधित हो, तो अधिनियम के अनुसार उसे अंतरित कर मुझे सूचित किया जाए। यदि कोई अतिरिक्त शुल्क देय हो, तो कृपया अवगत कराएँ।`]
+ })},
+
+{id:'gov_admission',cat:'gov',t:S('Admission / scholarship','प्रवेश / छात्रवृत्ति'),d:S('Government school, college or scholarship application','सरकारी विद्यालय, महाविद्यालय या छात्रवृत्ति हेतु'),
+ cs:{recipientTitle:S('The Principal','प्राचार्य महोदय'),orgName:S('Government Degree College','राजकीय महाविद्यालय')},
+ fields:[
+  F('admReq','select','Request for','आवेदन का उद्देश्य',{req:1,s:'both',options:[O('admission','Admission','प्रवेश'),O('scholarship','Scholarship','छात्रवृत्ति'),O('both','Admission and scholarship','प्रवेश तथा छात्रवृत्ति')]}),
+  F('course','text','Class / course / programme','कक्षा / पाठ्यक्रम',{req:1,s:S('B.A. First Year','बी.ए. प्रथम वर्ष')}),
+  F('session','text','Academic session (optional)','शैक्षणिक सत्र (वैकल्पिक)',{s:'2026-27'}),
+  F('prevQual','text','Previous qualification and marks','पूर्व योग्यता व प्राप्तांक',{req:1,wide:1,s:S('Intermediate (Class 12), 78% marks','इंटरमीडिएट (कक्षा 12), 78% अंक')}),
+  F('guardian','text',"Father's / guardian's name (optional)",'पिता / संरक्षक का नाम (वैकल्पिक)',{s:S('Mahesh Sharma','महेश शर्मा')}),
+  F('scholarship','text','Scholarship scheme (required for scholarship)','छात्रवृत्ति योजना (छात्रवृत्ति हेतु आवश्यक)',{reqIf:r=>r.admReq==='scholarship',s:S('Post-Matric Scholarship','पोस्ट-मैट्रिक छात्रवृत्ति')}),
+  F('basis','textarea','Merit / financial grounds (optional)','योग्यता / आर्थिक आधार (वैकल्पिक)',{rows:2,wide:1,s:S('annual family income is below the prescribed limit and the academic record is good','पारिवारिक वार्षिक आय निर्धारित सीमा से कम है तथा शैक्षणिक रिकॉर्ड अच्छा है')})
+ ],
+ subject:(v,r)=>S(
+   r.admReq==='admission'?`Application for admission to ${v.course}`:r.admReq==='scholarship'?`Application for ${v.scholarship||'scholarship'}`:`Application for admission to ${v.course} and scholarship`,
+   r.admReq==='admission'?`${v.course} में प्रवेश हेतु आवेदन`:r.admReq==='scholarship'?`${v.scholarship||'छात्रवृत्ति'} हेतु आवेदन`:`${v.course} में प्रवेश तथा छात्रवृत्ति हेतु आवेदन`),
+ body:(v,r)=>{
+  const ses=v.session?` for the academic session ${v.session}`:'', sesH=v.session?` (सत्र ${v.session})`:'';
+  const sch=v.scholarship||'the applicable scholarship', schH=v.scholarship||'लागू छात्रवृत्ति';
+  const enReq=r.admReq==='admission'?`I respectfully request admission to ${v.course}${ses}.`:r.admReq==='scholarship'?`I respectfully request that I be considered for ${sch} in respect of ${v.course}${ses}.`:`I respectfully request admission to ${v.course}${ses}, and that I also be considered for ${sch}.`;
+  const hiReq=r.admReq==='admission'?`निवेदन है कि मुझे ${v.course}${sesH} में प्रवेश देने की कृपा की जाए।`:r.admReq==='scholarship'?`निवेदन है कि ${v.course}${sesH} के संबंध में मुझे ${schH} हेतु विचार में लिया जाए।`:`निवेदन है कि मुझे ${v.course}${sesH} में प्रवेश दिया जाए तथा ${schH} हेतु भी विचार में लिया जाए।`;
+  return {
+   en:[`I, ${v.name}${v.guardian?`, ward of ${v.guardian}`:''}, resident of ${v.address}, submit this application. ${enReq}`,
+       `My previous qualification: ${v.prevQual}.`,
+       v.basis&&`I submit the following grounds for consideration: ${v.basis}.`,
+       `The relevant documents are enclosed, and I shall provide any additional documents required. I request you to kindly consider my application as per the eligibility criteria and rules.`],
+   hi:[`मैं, ${v.name}${v.guardian?` (पिता / संरक्षक: ${v.guardian})`:''}, निवासी ${v.address}, यह आवेदन प्रस्तुत कर रहा हूँ। ${hiReq}`,
+       `मेरी पूर्व योग्यता: ${v.prevQual}।`,
+       v.basis&&`विचारार्थ मेरे आधार इस प्रकार हैं: ${v.basis}।`,
+       `संबंधित दस्तावेज़ संलग्न हैं तथा अपेक्षित अन्य दस्तावेज़ उपलब्ध कराए जाएँगे। आपसे अनुरोध है कि पात्रता मानदंडों एवं नियमों के अनुसार मेरे आवेदन पर विचार करने की कृपा करें।`]
+  };
+ }},
+
+{id:'gov_correction',cat:'gov',t:S('Name / address / document correction','नाम / पता / दस्तावेज़ सुधार'),d:S('Correction of an entry in an official record','अभिलेख में दर्ज प्रविष्टि में सुधार हेतु'),
+ cs:{recipientTitle:S('The Officer-in-Charge','प्रभारी अधिकारी महोदय'),orgName:S('District Supply Office','जिला पूर्ति कार्यालय')},
+ fields:[
+  F('docType','text','Document / record concerned','संबंधित दस्तावेज़ / अभिलेख',{req:1,wide:1,ph:S('e.g., Ration Card','जैसे: राशन कार्ड'),s:S('Ration Card','राशन कार्ड')}),
+  F('docNo','text','Document number (optional)','दस्तावेज़ संख्या (वैकल्पिक)',{s:'UP/LKO/334455'}),
+  F('corrField','select','What needs correction','क्या सुधार करना है',{req:1,s:'name',options:[O('name','Name','नाम'),O('address','Address','पता'),O('dob','Date of birth','जन्म तिथि'),O('other','Other entry','अन्य प्रविष्टि')]}),
+  F('wrong','text','Incorrect entry as recorded','अभिलेख में दर्ज ग़लत प्रविष्टि',{req:1,s:S('Rahul Sarma','राहुल सरमा')}),
+  F('right','text','Correct entry','सही प्रविष्टि',{req:1,s:S('Rahul Sharma','राहुल शर्मा')}),
+  F('why','text','Reason for the error, if known (optional)','त्रुटि का कारण, यदि ज्ञात हो (वैकल्पिक)',{wide:1,s:S('typing error at the time of data entry','डेटा प्रविष्टि के समय टंकण त्रुटि')})
+ ],
+ subject:v=>S(`Request for correction of ${lc(v.corrField)} in ${v.docType}`,`${v.docType} में ${v.corrField} सुधार हेतु निवेदन`),
+ body:v=>({
+  en:[`I, ${v.name}, resident of ${v.address}, hold ${v.docType}${v.docNo?` bearing number ${v.docNo}`:''}.`,
+      `In this record, my ${lc(v.corrField)} has been entered incorrectly. Entry as recorded: ${v.wrong}. Correct entry: ${v.right}.${v.why?` The error appears to be due to ${v.why}.`:''}`,
+      `I request you to kindly make the necessary correction after verifying the supporting documents enclosed herewith, and to issue the corrected document.`],
+  hi:[`मैं, ${v.name}, निवासी ${v.address}, ${v.docType}${v.docNo?` (संख्या: ${v.docNo})`:''} का धारक हूँ।`,
+      `इस अभिलेख में ${v.corrField} की प्रविष्टि ग़लत दर्ज हो गई है। दर्ज प्रविष्टि: ${v.wrong}। सही प्रविष्टि: ${v.right}।${v.why?` त्रुटि का संभावित कारण: ${v.why}।`:''}`,
+      `अनुरोध है कि संलग्न सहायक दस्तावेज़ों का सत्यापन कर आवश्यक सुधार किया जाए तथा संशोधित दस्तावेज़ जारी करने की कृपा करें।`]
+ })},
+
+/* ============ PRIVATE ============ */
+{id:'pvt_job',cat:'pvt',t:S('Job application / cover letter','नौकरी आवेदन / कवर लेटर'),d:S('Apply for a position with a cover letter','पद हेतु आवेदन व कवर लेटर'),
+ cs:{recipientTitle:S('The Hiring Manager','नियुक्ति प्रबंधक महोदय'),orgName:S('ABC Technologies Pvt. Ltd.','एबीसी टेक्नोलॉजीज़ प्राइवेट लिमिटेड')},
+ fields:[
+  F('position','text','Position applied for','आवेदित पद',{req:1,s:S('Accounts Executive','अकाउंट्स एक्ज़ीक्यूटिव')}),
+  F('source','text','Where you saw the opening (optional)','रिक्ति कहाँ देखी (वैकल्पिक)',{s:S('your company website','आपकी कंपनी की वेबसाइट')}),
+  F('qualification','text','Highest qualification','उच्चतम योग्यता',{req:1,s:S('B.Com. from Lucknow University','लखनऊ विश्वविद्यालय से बी.कॉम.')}),
+  F('experience','text','Experience','अनुभव',{req:1,s:S('three years of experience in accounting and GST filing','लेखा तथा जीएसटी फाइलिंग का तीन वर्ष का अनुभव')}),
+  F('skills','textarea','Key skills','प्रमुख कौशल',{req:1,rows:2,wide:1,s:S('Tally, MS Excel, GST returns, bank reconciliation','टैली, एमएस एक्सेल, जीएसटी रिटर्न, बैंक समाधान')}),
+  F('achievements','textarea','Achievements (optional)','उपलब्धियाँ (वैकल्पिक)',{rows:2,wide:1,s:S('reduced month-end closing time by 20%','मासिक खाता-बंदी का समय 20% कम किया')}),
+  F('noticePeriod','text','Notice period (optional)','नोटिस अवधि (वैकल्पिक)',{s:S('30 days','30 दिन')})
+ ],
+ subject:v=>S(`Application for the post of ${v.position}`,`${v.position} के पद हेतु आवेदन`),
+ body:v=>({
+  en:[`I am writing to apply for the position of ${v.position} at ${v.orgName}${v.source?`, which I came across on ${v.source}`:''}.`,
+      `I hold ${v.qualification}, and I have ${v.experience}. My key skills include ${v.skills}.`,
+      v.achievements&&`Among my achievements, I ${v.achievements}.`,
+      v.noticePeriod&&`My notice period is ${v.noticePeriod}.`,
+      `I am confident that my qualifications and experience will allow me to contribute effectively to your organisation.${v.enclosures?' My resume and supporting documents are enclosed.':''} I would be grateful for an opportunity to discuss my candidature in an interview.`],
+  hi:[`${v.orgName} में ${v.position} के पद हेतु मेरा आवेदन प्रस्तुत है${v.source?`; यह रिक्ति मुझे ${v.source} से ज्ञात हुई`:''}।`,
+      `मेरी शैक्षणिक योग्यता ${v.qualification} है तथा मेरे पास ${v.experience} है। मेरे प्रमुख कौशल: ${v.skills}।`,
+      v.achievements&&`मेरी उल्लेखनीय उपलब्धियाँ: ${v.achievements}।`,
+      v.noticePeriod&&`मेरी नोटिस अवधि ${v.noticePeriod} है।`,
+      `मुझे विश्वास है कि मेरी योग्यता और अनुभव आपके संस्थान के लिए उपयोगी सिद्ध होंगे।${v.enclosures?' मेरा बायोडाटा (रिज़्यूमे) एवं सहायक दस्तावेज़ संलग्न हैं।':''} साक्षात्कार में अपनी उम्मीदवारी पर चर्चा का अवसर प्रदान करने की कृपा करें।`]
+ })},
+
+{id:'pvt_leave',cat:'pvt',t:S('Leave application','अवकाश आवेदन'),d:S('Leave request to employer','नियोक्ता को अवकाश हेतु आवेदन'),
+ cs:{recipientTitle:S('The Manager (HR)','प्रबंधक (मानव संसाधन)'),orgName:S('ABC Technologies Pvt. Ltd.','एबीसी टेक्नोलॉजीज़ प्राइवेट लिमिटेड')},
+ fields:[
+  F('designation','text','Your designation','आपका पदनाम',{req:1,s:S('Accounts Executive','अकाउंट्स एक्ज़ीक्यूटिव')}),
+  F('empId','text','Employee ID (optional)','कर्मचारी आईडी (वैकल्पिक)',{s:'EMP/2041'}),
+  F('pvtLeaveType','select','Type of leave','अवकाश का प्रकार',{req:1,s:'sick',options:[O('casual','Casual leave','आकस्मिक अवकाश'),O('sick','Sick leave','बीमारी का अवकाश'),O('earned','Earned / privilege leave','अर्जित / प्रिविलेज अवकाश'),O('other','Leave','अवकाश')]}),
+  F('fromDate','date','Leave from','अवकाश प्रारंभ',{req:1,s:1}),
+  F('toDate','date','Leave up to','अवकाश समाप्ति',{req:1,s:3}),
+  F('reason','textarea','Reason','कारण',{req:1,rows:3,wide:1,s:S('I am suffering from viral fever and the doctor has advised rest','मुझे वायरल बुखार है तथा चिकित्सक ने आराम की सलाह दी है')}),
+  F('handover','text','Work arrangement during absence (optional)','अनुपस्थिति में कार्य व्यवस्था (वैकल्पिक)',{wide:1,s:S('urgent tasks have been shared with my colleague','आवश्यक कार्य सहकर्मी को सौंप दिए गए हैं')})
+ ],
+ subject:v=>S(`Application for ${lc(v.pvtLeaveType)} from ${v.fromDate} to ${v.toDate}`,`${v.fromDate} से ${v.toDate} तक ${v.pvtLeaveType} हेतु आवेदन`),
+ body:v=>({
+  en:[`I, ${v.name}, work as ${v.designation}${v.empId?` (Employee ID: ${v.empId})`:''} in your organisation. I request you to kindly approve ${lc(v.pvtLeaveType)} for ${v.days} day${v.days>1?'s':''}, from ${v.fromDate} to ${v.toDate}, for the following reason: ${v.reason}.`,
+      v.handover&&`Arrangement during my absence: ${v.handover}.`,
+      `I will resume duties on completion of the leave. I shall be grateful for your approval.`],
+  hi:[`मैं, ${v.name}, आपके संस्थान में ${v.designation}${v.empId?` (कर्मचारी आईडी: ${v.empId})`:''} के पद पर कार्यरत हूँ। निवेदन है कि मुझे ${v.fromDate} से ${v.toDate} तक, कुल ${v.days} दिन का ${v.pvtLeaveType}, निम्नलिखित कारण से स्वीकृत किया जाए: ${v.reason}।`,
+      v.handover&&`मेरी अनुपस्थिति में कार्य व्यवस्था: ${v.handover}।`,
+      `अवकाश समाप्ति पर मैं कार्यभार पुनः ग्रहण कर लूँगा। आपकी स्वीकृति के लिए अति कृपा होगी।`]
+ })},
+
+{id:'pvt_resignation',cat:'pvt',t:S('Resignation letter','त्यागपत्र'),d:S('Formal resignation from a job','नौकरी से औपचारिक त्यागपत्र'),
+ cs:{recipientTitle:S('The Manager (HR)','प्रबंधक (मानव संसाधन)'),orgName:S('ABC Technologies Pvt. Ltd.','एबीसी टेक्नोलॉजीज़ प्राइवेट लिमिटेड')},
+ fields:[
+  F('designation','text','Your designation','आपका पदनाम',{req:1,s:S('Accounts Executive','अकाउंट्स एक्ज़ीक्यूटिव')}),
+  F('joinDate','date','Date of joining (optional)','नौकरी प्रारंभ की तिथि (वैकल्पिक)',{s:-900}),
+  F('lastDay','date','Proposed last working day','प्रस्तावित अंतिम कार्य दिवस',{req:1,s:30}),
+  F('noticePeriod','text','Notice period (optional)','नोटिस अवधि (वैकल्पिक)',{s:S('30 days','30 दिन')}),
+  F('reason','textarea','Reason (optional)','कारण (वैकल्पिक)',{rows:2,wide:1,s:S('a career opportunity closer to my hometown','गृह नगर के निकट कैरियर का एक अवसर')}),
+  F('handover','text','Handover plan (optional)','कार्य हस्तांतरण योजना (वैकल्पिक)',{wide:1,s:S('I will hand over all pending work and documents to the designated colleague','सभी लंबित कार्य व दस्तावेज़ नामित सहकर्मी को सौंपे जाएँगे')})
+ ],
+ subject:v=>S(`Resignation from the post of ${v.designation}`,`${v.designation} पद से त्यागपत्र`),
+ body:v=>({
+  en:[`I, ${v.name}, hereby tender my resignation from the position of ${v.designation} at ${v.orgName}${v.joinDate?`, where I have been working since ${v.joinDate}`:''}.`,
+      `In accordance with my notice period${v.noticePeriod?` of ${v.noticePeriod}`:''}, my last working day will be ${v.lastDay}.`,
+      v.reason&&`The reason for my decision is ${v.reason}.`,
+      v.handover&&`Handover: ${v.handover}.`,
+      `I thank the organisation and my colleagues for the opportunities and support I have received. I request you to kindly accept my resignation and to arrange for my full and final settlement and the relieving / experience letter.`],
+  hi:[`${v.orgName} में ${v.designation} के पद से मेरा त्यागपत्र प्रस्तुत है${v.joinDate?`; मैं ${v.joinDate} से यहाँ कार्यरत हूँ`:''}।`,
+      `नोटिस अवधि${v.noticePeriod?` (${v.noticePeriod})`:''} के अनुसार मेरा अंतिम कार्य दिवस ${v.lastDay} होगा।`,
+      v.reason&&`इस निर्णय का कारण: ${v.reason}।`,
+      v.handover&&`कार्य हस्तांतरण: ${v.handover}।`,
+      `संस्था तथा सहकर्मियों से प्राप्त अवसरों एवं सहयोग के लिए आभार। निवेदन है कि त्यागपत्र स्वीकार करते हुए पूर्ण एवं अंतिम भुगतान तथा कार्यमुक्ति / अनुभव पत्र जारी करने की कार्यवाही की जाए।`]
+ })},
+
+{id:'pvt_transfer',cat:'pvt',t:S('Transfer request','स्थानांतरण निवेदन'),d:S('Request for transfer to another location or branch','अन्य स्थान / शाखा में स्थानांतरण हेतु'),
+ cs:{recipientTitle:S('The Manager (HR)','प्रबंधक (मानव संसाधन)'),orgName:S('ABC Technologies Pvt. Ltd.','एबीसी टेक्नोलॉजीज़ प्राइवेट लिमिटेड')},
+ fields:[
+  F('designation','text','Your designation','आपका पदनाम',{req:1,s:S('Sales Executive','सेल्स एक्ज़ीक्यूटिव')}),
+  F('empId','text','Employee ID (optional)','कर्मचारी आईडी (वैकल्पिक)',{s:'EMP/2041'}),
+  F('currentLoc','text','Present location / branch','वर्तमान स्थान / शाखा',{req:1,s:S('Noida branch','नोएडा शाखा')}),
+  F('preferredLoc','text','Requested location / branch','इच्छित स्थान / शाखा',{req:1,s:S('Lucknow branch','लखनऊ शाखा')}),
+  F('reason','textarea','Reason','कारण',{req:1,rows:3,wide:1,s:S('family responsibilities and the need to care for my parents','पारिवारिक उत्तरदायित्व तथा माता-पिता की देखभाल की आवश्यकता')})
+ ],
+ subject:v=>S(`Request for transfer to ${v.preferredLoc}`,`${v.preferredLoc} में स्थानांतरण हेतु निवेदन`),
+ body:v=>({
+  en:[`I, ${v.name}, am working as ${v.designation}${v.empId?` (Employee ID: ${v.empId})`:''} at ${v.currentLoc}.`,
+      `I request you to kindly consider my transfer to ${v.preferredLoc}, subject to business requirements and availability of a suitable position. The reason for my request is ${v.reason}.`,
+      `I am willing to ensure a smooth handover of my current responsibilities. I shall be grateful for your consideration.`],
+  hi:[`मैं, ${v.name}, ${v.currentLoc} में ${v.designation}${v.empId?` (कर्मचारी आईडी: ${v.empId})`:''} के पद पर कार्यरत हूँ।`,
+      `निवेदन है कि व्यावसायिक आवश्यकता तथा उपयुक्त पद की उपलब्धता के अधीन मेरा स्थानांतरण ${v.preferredLoc} में करने पर विचार किया जाए। मेरे निवेदन का कारण: ${v.reason}।`,
+      `वर्तमान दायित्वों का सुचारु हस्तांतरण सुनिश्चित किया जाएगा। आपके विचार के लिए अति कृपा होगी।`]
+ })},
+
+{id:'pvt_salary',cat:'pvt',t:S('Salary / advance request','वेतन / अग्रिम हेतु निवेदन'),d:S('Advance, pending salary or salary review','अग्रिम, बकाया वेतन या वेतन समीक्षा'),
+ cs:{recipientTitle:S('The Accounts / HR Manager','लेखा / मानव संसाधन प्रबंधक'),orgName:S('ABC Technologies Pvt. Ltd.','एबीसी टेक्नोलॉजीज़ प्राइवेट लिमिटेड')},
+ fields:[
+  F('salReq','select','Request type','अनुरोध का प्रकार',{req:1,s:'advance',options:[O('advance','Salary advance','वेतन अग्रिम'),O('pending','Release of pending salary','बकाया वेतन का भुगतान'),O('revision','Review / revision of salary','वेतन की समीक्षा / संशोधन')]}),
+  F('designation','text','Your designation','आपका पदनाम',{req:1,s:S('Accounts Executive','अकाउंट्स एक्ज़ीक्यूटिव')}),
+  F('empId','text','Employee ID (optional)','कर्मचारी आईडी (वैकल्पिक)',{s:'EMP/2041'}),
+  F('amount','text','Amount in ₹ (required for advance)','राशि ₹ में (अग्रिम हेतु आवश्यक)',{reqIf:r=>r.salReq==='advance',s:'25000'}),
+  F('period','text','Month / period concerned (optional)','संबंधित माह / अवधि (वैकल्पिक)',{s:S('October 2026','अक्टूबर 2026')}),
+  F('repayment','text','Proposed repayment (advance only, optional)','प्रस्तावित वापसी (केवल अग्रिम, वैकल्पिक)',{s:S('5 equal monthly instalments','5 समान मासिक किस्तें')}),
+  F('reason','textarea','Reason / details','कारण / विवरण',{req:1,rows:3,wide:1,s:S("medical expenses for a family member's treatment",'परिवार के सदस्य के इलाज का चिकित्सा खर्च')})
+ ],
+ subject:(v,r)=>S(
+   r.salReq==='advance'?'Request for salary advance':r.salReq==='pending'?'Request for release of pending salary':'Request for review of salary',
+   r.salReq==='advance'?'वेतन अग्रिम हेतु निवेदन':r.salReq==='pending'?'बकाया वेतन के भुगतान हेतु निवेदन':'वेतन की समीक्षा हेतु निवेदन'),
+ body:(v,r)=>{
+  const id=v.empId?` (Employee ID: ${v.empId})`:'', idH=v.empId?` (कर्मचारी आईडी: ${v.empId})`:'';
+  return {
+   en:[`I, ${v.name}, am working as ${v.designation}${id} in your organisation.`,
+       r.salReq==='advance'?`I respectfully request a salary advance of ${v.amount} for the following reason: ${v.reason}.`:
+       r.salReq==='pending'?`I respectfully request the release of my pending salary${v.period?` for ${v.period}`:''}${v.amount?`, amounting to ${v.amount}`:''}. Details: ${v.reason}.`:
+       `I respectfully request a review of my salary${v.period?` with effect from ${v.period}`:''}. My request is based on the following: ${v.reason}.`,
+       r.salReq==='advance'&&v.repayment&&`I propose to repay the amount as follows, through deduction from my salary: ${v.repayment}.`,
+       `I request you to kindly consider my request favourably and inform me of the decision.`],
+   hi:[`मैं, ${v.name}, आपके संस्थान में ${v.designation}${idH} के पद पर कार्यरत हूँ।`,
+       r.salReq==='advance'?`निवेदन है कि मुझे ${v.amount} का वेतन अग्रिम निम्नलिखित कारण से स्वीकृत किया जाए: ${v.reason}।`:
+       r.salReq==='pending'?`निवेदन है कि मेरा बकाया वेतन${v.period?` (${v.period})`:''}${v.amount?` राशि ${v.amount}`:''} जारी किया जाए। विवरण: ${v.reason}।`:
+       `निवेदन है कि मेरे वेतन की समीक्षा${v.period?` (${v.period} से प्रभावी)`:''} की जाए। मेरे निवेदन के आधार: ${v.reason}।`,
+       r.salReq==='advance'&&v.repayment&&`मैं यह राशि वेतन से कटौती द्वारा इस प्रकार लौटाने का प्रस्ताव करता हूँ: ${v.repayment}।`,
+       `आपसे अनुरोध है कि मेरे निवेदन पर सहानुभूतिपूर्वक विचार कर निर्णय से अवगत कराने की कृपा करें।`]
+  };
+ }},
+
+{id:'pvt_bank',cat:'pvt',t:S('Bank / insurance / landlord / service provider','बैंक / बीमा / मकान मालिक / सेवा प्रदाता'),d:S('General request letter to these parties','इन पक्षों को सामान्य अनुरोध पत्र'),
+ cs:{recipientTitle:S('The Branch Manager','शाखा प्रबंधक महोदय'),orgName:S('State Bank of India, Gandhi Nagar Branch','भारतीय स्टेट बैंक, गांधी नगर शाखा')},
+ fields:[
+  F('party','select','You are writing to','आप किसे लिख रहे हैं',{req:1,s:'bank',options:[O('bank','Bank','बैंक'),O('insurance','Insurance company','बीमा कंपनी'),O('landlord','Landlord','मकान मालिक'),O('service','Service provider','सेवा प्रदाता')]}),
+  F('refNo','text','Account / policy / agreement / customer no. (optional)','खाता / पॉलिसी / अनुबंध / ग्राहक संख्या (वैकल्पिक)',{s:'XXXXXX4521'}),
+  F('matter','text','Matter in brief (one line)','विषय संक्षेप में (एक पंक्ति)',{req:1,wide:1,s:S('update of mobile number in my account','खाते में मोबाइल नंबर अद्यतन करना')}),
+  F('request','textarea','Your request in detail','आपका अनुरोध विस्तार से',{req:1,rows:4,wide:1,s:S('Please update my registered mobile number to 9876543210 in your records and confirm the same','कृपया अपने अभिलेख में मेरा पंजीकृत मोबाइल नंबर 9876543210 अद्यतन कर पुष्टि करें')}),
+  F('effectiveDate','date','Effective date (optional)','प्रभावी तिथि (वैकल्पिक)',{s:7})
+ ],
+ subject:v=>S(`Request regarding ${v.matter}`,`${v.matter} के संबंध में अनुरोध`),
+ body:(v,r)=>{
+  const inEn={bank:'an account holder / customer of your bank',insurance:'a policyholder of your company',landlord:'a tenant at the premises owned by you',service:'a customer availing your services'};
+  const inHi={bank:'आपके बैंक का खाताधारक / ग्राहक',insurance:'आपकी कंपनी का पॉलिसीधारक',landlord:'आपके स्वामित्व वाले परिसर का किरायेदार',service:'आपकी सेवाओं का ग्राहक'};
+  return {
+   en:[`I, ${v.name}, am ${inEn[r.party]||'a customer'}${v.refNo?` (Reference No.: ${v.refNo})`:''}. I am writing with regard to ${v.matter}.`,
+       `My request is as follows: ${v.request}.`,
+       v.effectiveDate&&`I request that this be effected from ${v.effectiveDate}.`,
+       `I request you to kindly act on this at the earliest and confirm the same in writing.`],
+   hi:[`मैं, ${v.name}, ${inHi[r.party]||'ग्राहक'} हूँ${v.refNo?` (संदर्भ संख्या: ${v.refNo})`:''}। यह पत्र ${v.matter} के संबंध में है।`,
+       `मेरा अनुरोध इस प्रकार है: ${v.request}।`,
+       v.effectiveDate&&`अनुरोध है कि यह ${v.effectiveDate} से प्रभावी किया जाए।`,
+       `कृपया इस पर शीघ्र कार्यवाही करते हुए लिखित पुष्टि प्रदान करने की कृपा करें।`]
+  };
+ }},
+
+{id:'pvt_complaint',cat:'pvt',t:S('Complaint / refund / account request','शिकायत / रिफंड / खाता अनुरोध'),d:S('Complaint, refund or account-related request','शिकायत, धनवापसी या खाते से संबंधित अनुरोध'),
+ cs:{recipientTitle:S('The Customer Care Manager','ग्राहक सेवा प्रबंधक'),orgName:S('XYZ Retail Pvt. Ltd.','एक्सवाईज़ेड रिटेल प्राइवेट लिमिटेड')},
+ fields:[
+  F('cKind','select','Type of letter','पत्र का प्रकार',{req:1,s:'refund',options:[O('complaint','Complaint','शिकायत'),O('refund','Refund request','रिफंड (धनवापसी) अनुरोध'),O('account','Account-related request','खाते से संबंधित अनुरोध')]}),
+  F('matter','text','Matter in brief (one line)','विषय संक्षेप में (एक पंक्ति)',{req:1,wide:1,s:S('a defective mixer grinder delivered to me','मुझे प्राप्त दोषपूर्ण मिक्सर ग्राइंडर')}),
+  F('orderNo','text','Order / account / invoice no. (optional)','ऑर्डर / खाता / चालान संख्या (वैकल्पिक)',{s:'ORD-778812'}),
+  F('txnDate','date','Date of purchase / transaction (optional)','खरीद / लेन-देन की तिथि (वैकल्पिक)',{s:-9}),
+  F('amount','text','Amount involved in ₹ (optional)','संबंधित राशि ₹ में (वैकल्पिक)',{s:'3499'}),
+  F('facts','textarea','What happened','क्या हुआ',{req:1,rows:4,wide:1,s:S('The product stopped working on the second day of use and the motor makes a burning smell','उत्पाद उपयोग के दूसरे दिन ही बंद हो गया और मोटर से जलने की गंध आती है')}),
+  F('priorAction','textarea','Earlier contact / action (optional)','पूर्व संपर्क / कार्यवाही (वैकल्पिक)',{rows:2,wide:1,s:S('I contacted customer care twice (ticket no. 99231) but received no resolution','मैंने ग्राहक सेवा से दो बार संपर्क किया (टिकट संख्या 99231), परंतु समाधान नहीं मिला')}),
+  F('resolution','textarea','Resolution you expect','आपको अपेक्षित समाधान',{req:1,rows:2,wide:1,s:S('Full refund of the amount to my original payment method','पूरी राशि का मूल भुगतान माध्यम में रिफंड')})
+ ],
+ subject:(v,r)=>S(
+   r.cKind==='complaint'?`Complaint regarding ${v.matter}`:r.cKind==='refund'?`Request for refund – ${v.matter}`:`Account-related request – ${v.matter}`,
+   r.cKind==='complaint'?`${v.matter} के संबंध में शिकायत`:r.cKind==='refund'?`धनवापसी (रिफंड) हेतु अनुरोध – ${v.matter}`:`खाते से संबंधित अनुरोध – ${v.matter}`),
+ body:(v,r)=>{
+  const refsEn=[v.orderNo&&`Order / account / invoice no.: ${v.orderNo}`,v.txnDate&&`Date: ${v.txnDate}`,v.amount&&`Amount involved: ${v.amount}`].filter(Boolean).join('; ');
+  const refsHi=[v.orderNo&&`ऑर्डर / खाता / चालान संख्या: ${v.orderNo}`,v.txnDate&&`दिनांक: ${v.txnDate}`,v.amount&&`संबंधित राशि: ${v.amount}`].filter(Boolean).join('; ');
+  const introEn=r.cKind==='complaint'?`to register a complaint regarding ${v.matter}`:r.cKind==='refund'?`to request a refund in connection with ${v.matter}`:`to request action on my account regarding ${v.matter}`;
+  const introHi=r.cKind==='complaint'?`${v.matter} के संबंध में शिकायत दर्ज कराने`:r.cKind==='refund'?`${v.matter} के संबंध में रिफंड (धनवापसी) का अनुरोध करने`:`${v.matter} के संबंध में मेरे खाते पर कार्यवाही का अनुरोध करने`;
+  return {
+   en:[`I, ${v.name}, am writing ${introEn}${refsEn?` (${refsEn})`:''}.`,
+       `Details: ${v.facts}.`,
+       v.priorAction&&`Earlier contact / action: ${v.priorAction}.`,
+       `I request the following resolution: ${v.resolution}.`,
+       `I request you to treat this as a priority and to respond within a reasonable time.`],
+   hi:[`प्रार्थी ${v.name} की ओर से यह पत्र ${introHi} हेतु प्रस्तुत है${refsHi?` (${refsHi})`:''}।`,
+       `विवरण: ${v.facts}।`,
+       v.priorAction&&`पूर्व संपर्क / कार्यवाही: ${v.priorAction}।`,
+       `मुझे निम्नलिखित समाधान अपेक्षित है: ${v.resolution}।`,
+       `कृपया इसे प्राथमिकता से लेते हुए उचित समय में उत्तर देने की कृपा करें।`]
+  };
+ }},
+
+{id:'pvt_admission',cat:'pvt',t:S('Admission / fee concession','प्रवेश / शुल्क रियायत'),d:S('Private school or college admission or fee concession','निजी विद्यालय / महाविद्यालय में प्रवेश या शुल्क रियायत'),
+ cs:{recipientTitle:S('The Principal','प्राचार्य महोदय'),orgName:S('City Public School','सिटी पब्लिक स्कूल')},
+ fields:[
+  F('padmReq','select','Request for','आवेदन का उद्देश्य',{req:1,s:'both',options:[O('admission','Admission','प्रवेश'),O('concession','Fee concession','शुल्क रियायत'),O('both','Admission and fee concession','प्रवेश तथा शुल्क रियायत')]}),
+  F('course','text','Class / course','कक्षा / पाठ्यक्रम',{req:1,s:S('Class 9','कक्षा 9')}),
+  F('session','text','Academic session (optional)','शैक्षणिक सत्र (वैकल्पिक)',{s:'2027-28'}),
+  F('prevQual','text','Previous class / qualification and marks','पूर्व कक्षा / योग्यता व प्राप्तांक',{req:1,wide:1,s:S('Class 8, 86% marks','कक्षा 8, 86% अंक')}),
+  F('guardian','text',"Father's / guardian's name (optional)",'पिता / संरक्षक का नाम (वैकल्पिक)',{s:S('Mahesh Sharma','महेश शर्मा')}),
+  F('concessionBasis','textarea','Grounds for concession (required if concession is requested)','रियायत के आधार (रियायत माँगने पर आवश्यक)',{reqIf:r=>r.padmReq!=='admission',rows:3,wide:1,s:S('the family income has reduced due to a medical emergency, while the academic record remains consistently good','चिकित्सा आपात स्थिति के कारण पारिवारिक आय घटी है, जबकि शैक्षणिक रिकॉर्ड निरंतर अच्छा है')})
+ ],
+ subject:(v,r)=>S(
+   r.padmReq==='admission'?`Application for admission to ${v.course}`:r.padmReq==='concession'?`Request for fee concession – ${v.course}`:`Application for admission to ${v.course} and fee concession`,
+   r.padmReq==='admission'?`${v.course} में प्रवेश हेतु आवेदन`:r.padmReq==='concession'?`शुल्क रियायत हेतु निवेदन – ${v.course}`:`${v.course} में प्रवेश तथा शुल्क रियायत हेतु आवेदन`),
+ body:(v,r)=>{
+  const ses=v.session?` for the academic session ${v.session}`:'', sesH=v.session?` (सत्र ${v.session})`:'';
+  const enReq=r.padmReq==='admission'?`I respectfully request admission to ${v.course}${ses}.`:r.padmReq==='concession'?`I respectfully request a concession in fees for ${v.course}${ses}.`:`I respectfully request admission to ${v.course}${ses}, along with a concession in fees.`;
+  const hiReq=r.padmReq==='admission'?`निवेदन है कि ${v.course}${sesH} में प्रवेश देने की कृपा की जाए।`:r.padmReq==='concession'?`निवेदन है कि ${v.course}${sesH} के शुल्क में रियायत प्रदान की जाए।`:`निवेदन है कि ${v.course}${sesH} में प्रवेश देने के साथ शुल्क में रियायत भी प्रदान की जाए।`;
+  return {
+   en:[`I, ${v.name}${v.guardian?`, ward of ${v.guardian}`:''}, resident of ${v.address}, submit this application. ${enReq}`,
+       `Previous qualification: ${v.prevQual}.`,
+       v.concessionBasis&&`The grounds for the concession are as follows: ${v.concessionBasis}.`,
+       `Supporting documents are enclosed. I request you to kindly consider my application as per the institution's rules and policies.`],
+   hi:[`मैं, ${v.name}${v.guardian?` (पिता / संरक्षक: ${v.guardian})`:''}, निवासी ${v.address}, यह आवेदन प्रस्तुत कर रहा हूँ। ${hiReq}`,
+       `पूर्व योग्यता: ${v.prevQual}।`,
+       v.concessionBasis&&`रियायत के आधार इस प्रकार हैं: ${v.concessionBasis}।`,
+       `सहायक दस्तावेज़ संलग्न हैं। आपसे अनुरोध है कि संस्था के नियमों एवं नीति के अनुसार मेरे आवेदन पर विचार करने की कृपा करें।`]
+  };
+ }}
+];
+
+/* ---- ready-made subjects (topics): each fills the matter fields of the form ----
+   [id, English label, Hindi label, {fieldId: [en,hi] | 'select value'}]            */
+const TOPICS={
+gov_leave:[
+ ['family','Family function','पारिवारिक समारोह',{leaveType:'casual',reason:['attending an important family function','परिवार के एक आवश्यक समारोह में सम्मिलित होना है']}],
+ ['sick','Own illness / medical rest','अपनी बीमारी / चिकित्सकीय आराम',{leaveType:'medical',reason:['I am unwell and the doctor has advised rest','मेरा स्वास्थ्य ठीक नहीं है तथा चिकित्सक ने आराम की सलाह दी है']}],
+ ['famill','Illness of a family member','परिवार के सदस्य की बीमारी',{leaveType:'casual',reason:['I need to look after an ill family member','परिवार के एक बीमार सदस्य की देखभाल करनी है']}],
+ ['exam','Examination / training','परीक्षा / प्रशिक्षण',{leaveType:'casual',reason:['I have to appear in an examination / attend a training programme','मुझे एक परीक्षा / प्रशिक्षण कार्यक्रम में सम्मिलित होना है']}],
+ ['personal','Urgent personal work','आवश्यक व्यक्तिगत कार्य',{leaveType:'casual',reason:['I have urgent personal work that requires my presence','मेरा एक आवश्यक व्यक्तिगत कार्य है, जिसमें मेरी उपस्थिति आवश्यक है']}],
+ ['travel','Planned family visit / travel','पूर्व-नियोजित पारिवारिक यात्रा',{leaveType:'earned',reason:['a pre-planned family visit','पूर्व-नियोजित पारिवारिक यात्रा']}]
+],
+gov_transfer:[
+ ['parents','Care of aged parents / family','वृद्ध माता-पिता / परिवार की देखभाल',{reason:['care of my aged parents and family responsibilities','वृद्ध माता-पिता की देखभाल तथा पारिवारिक उत्तरदायित्व']}],
+ ['medical','Medical treatment','चिकित्सा उपचार',{reason:['continuing medical treatment of myself / a family member, which is available at the requested place','स्वयं / परिवार के सदस्य का चिकित्सा उपचार, जो इच्छित स्थान पर उपलब्ध है']}],
+ ['spouse','Spouse employed at the requested place','जीवनसाथी इच्छित स्थान पर कार्यरत',{reason:['my spouse is employed at the requested place and living together is necessary for family stability','जीवनसाथी इच्छित स्थान पर कार्यरत हैं तथा पारिवारिक स्थिरता हेतु साथ रहना आवश्यक है']}],
+ ['edu','Education of children','बच्चों की शिक्षा',{reason:['the education of my children','बच्चों की शिक्षा']}],
+ ['longstay','Long service at present place','वर्तमान स्थान पर लंबी सेवा',{reason:['long continuous service at the present place of posting','वर्तमान पदस्थापना स्थान पर लंबी निरंतर सेवा']}]
+],
+gov_joining:[
+ ['fresh','Fresh appointment','नवीन नियुक्ति',{joinOn:['fresh appointment','नवीन नियुक्ति']}],
+ ['transfer','On transfer','स्थानांतरण पर',{joinOn:['transfer','स्थानांतरण']}],
+ ['promotion','On promotion','पदोन्नति पर',{joinOn:['promotion','पदोन्नति']}],
+ ['deputation','Return from deputation / leave','प्रतिनियुक्ति / अवकाश से वापसी',{joinOn:['return from deputation / leave','प्रतिनियुक्ति / अवकाश से वापसी']}]
+],
+gov_certificate:[
+ ['income','Income certificate','आय प्रमाण पत्र',{item:['an Income Certificate','आय प्रमाण पत्र'],purpose:['submission with a scholarship / government scheme application','छात्रवृत्ति / सरकारी योजना के आवेदन में प्रस्तुत करने']}],
+ ['caste','Caste certificate','जाति प्रमाण पत्र',{item:['a Caste Certificate','जाति प्रमाण पत्र'],purpose:['educational admission and availing government benefits','शैक्षणिक प्रवेश तथा सरकारी लाभ प्राप्त करने']}],
+ ['domicile','Domicile / residence certificate','निवास प्रमाण पत्र',{item:['a Domicile (Residence) Certificate','निवास (अधिवास) प्रमाण पत्र'],purpose:['education and employment-related requirements','शिक्षा तथा रोज़गार संबंधी आवश्यकताओं']}],
+ ['birth','Birth certificate','जन्म प्रमाण पत्र',{item:['a Birth Certificate','जन्म प्रमाण पत्र'],purpose:['school admission and identity records','विद्यालय में प्रवेश तथा पहचान अभिलेखों']}],
+ ['pension','Pension payment order','पेंशन भुगतान आदेश',{item:['a Pension Payment Order (PPO)','पेंशन भुगतान आदेश (पीपीओ)'],purpose:['receiving my pension','मेरी पेंशन प्राप्त करने']}],
+ ['dl','Duplicate driving licence','डुप्लीकेट ड्राइविंग लाइसेंस',{item:['a duplicate Driving Licence','डुप्लीकेट ड्राइविंग लाइसेंस'],purpose:['replacing the original, which has been lost / damaged','खो गए / क्षतिग्रस्त मूल लाइसेंस के स्थान पर']}]
+],
+gov_complaint:[
+ ['garbage','Garbage / sanitation','कूड़ा / साफ़-सफ़ाई',{govKind:'complaint',matter:['irregular garbage collection and poor sanitation in our locality','हमारे क्षेत्र में अनियमित कूड़ा उठान तथा खराब साफ़-सफ़ाई'],facts:['Garbage is not being collected regularly in our area, causing foul smell and a health hazard for the residents','हमारे क्षेत्र में कूड़ा नियमित रूप से नहीं उठाया जा रहा है, जिससे दुर्गंध फैल रही है तथा निवासियों के स्वास्थ्य को खतरा है'],relief:['Arrange regular cleaning and garbage collection and take appropriate action against those responsible','नियमित सफ़ाई एवं कूड़ा उठान की व्यवस्था की जाए तथा दोषियों के विरुद्ध उचित कार्यवाही की जाए']}],
+ ['water','Water supply problem','पेयजल आपूर्ति की समस्या',{govKind:'complaint',matter:['irregular and insufficient water supply','अनियमित एवं अपर्याप्त जल आपूर्ति'],facts:['Drinking water is not being supplied at regular times and in sufficient quantity, causing great inconvenience to the residents','पेयजल नियमित समय पर तथा पर्याप्त मात्रा में उपलब्ध नहीं कराया जा रहा है, जिससे निवासियों को भारी असुविधा हो रही है'],relief:['Restore regular and adequate water supply at the earliest','नियमित एवं पर्याप्त जल आपूर्ति शीघ्र बहाल की जाए']}],
+ ['light','Street light / road repair','स्ट्रीट लाइट / सड़क मरम्मत',{govKind:'complaint',matter:['non-functioning street lights and damaged road','बंद पड़ी स्ट्रीट लाइटें तथा क्षतिग्रस्त सड़क'],facts:['Street lights in our locality are not working and the road is damaged, which is a risk to the safety of residents and commuters','हमारे क्षेत्र की स्ट्रीट लाइटें बंद हैं तथा सड़क क्षतिग्रस्त है, जिससे निवासियों एवं राहगीरों की सुरक्षा को खतरा है'],relief:['Repair the street lights and the road at the earliest','स्ट्रीट लाइटों एवं सड़क की मरम्मत शीघ्र कराई जाए']}],
+ ['electricity','Electricity bill / power cuts','बिजली बिल / बिजली कटौती',{govKind:'complaint',matter:['incorrect electricity billing and frequent power cuts','बिजली बिल में त्रुटि तथा बार-बार बिजली कटौती'],facts:['The electricity bill raised against my connection appears to be incorrect and the supply is frequently interrupted','मेरे कनेक्शन पर जारी बिजली बिल त्रुटिपूर्ण प्रतीत होता है तथा आपूर्ति बार-बार बाधित होती है'],relief:['Verify and correct the bill and ensure uninterrupted supply','बिल की जाँच कर उसे सही किया जाए तथा निर्बाध आपूर्ति सुनिश्चित की जाए']}],
+ ['pending','Delay in processing my application','मेरे आवेदन के निस्तारण में विलंब',{govKind:'complaint',matter:['delay in processing of my application','मेरे आवेदन के निस्तारण में विलंब'],facts:['My application has been pending for a long time without any decision or communication to me','मेरा आवेदन लंबे समय से बिना किसी निर्णय या सूचना के लंबित है'],relief:['Decide my application at the earliest and inform me in writing','मेरे आवेदन का शीघ्र निस्तारण कर मुझे लिखित सूचना दी जाए']}],
+ ['reject','Appeal against rejection','अस्वीकृति के विरुद्ध अपील',{govKind:'appeal',matter:['rejection of my application','मेरे आवेदन की अस्वीकृति'],facts:['My application was rejected without adequate reasons being communicated to me, and I believe I fulfil the eligibility conditions','मेरा आवेदन पर्याप्त कारण बताए बिना अस्वीकृत कर दिया गया, जबकि मैं पात्रता शर्तें पूरी करता हूँ'],relief:['Reconsider the decision after hearing me and pass a reasoned order','मुझे सुनकर निर्णय पर पुनर्विचार किया जाए तथा कारण सहित आदेश पारित किया जाए']}]
+],
+gov_rti:[
+ ['status','Status of my application','मेरे आवेदन की स्थिति',{infoSought:['Present status of my application, including the stage of processing, the officer concerned and the expected date of decision','मेरे आवेदन की वर्तमान स्थिति, जिसमें प्रक्रिया का चरण, संबंधित अधिकारी तथा निर्णय की संभावित तिथि सम्मिलित हो']}],
+ ['works','Development / repair works in my area','मेरे क्षेत्र के विकास / मरम्मत कार्य',{infoSought:['Details of development / repair works sanctioned in my locality, including the sanctioned amount, the executing agency and the present status of each work','मेरे क्षेत्र में स्वीकृत विकास / मरम्मत कार्यों का विवरण, जिसमें स्वीकृत राशि, कार्यदायी संस्था तथा प्रत्येक कार्य की वर्तमान स्थिति सम्मिलित हो']}],
+ ['file','Copies of documents / file notings','दस्तावेज़ / फ़ाइल टिप्पणियों की प्रतियाँ',{infoSought:['Certified copies of the documents and file notings related to my application','मेरे आवेदन से संबंधित दस्तावेज़ों एवं फ़ाइल टिप्पणियों की प्रमाणित प्रतियाँ']}],
+ ['recruit','Recruitment / examination result details','भर्ती / परीक्षा परिणाम विवरण',{infoSought:['Details of the evaluation, marks obtained and the merit list in respect of the recruitment / examination in which I appeared','मेरे द्वारा सम्मिलित भर्ती / परीक्षा के संबंध में मूल्यांकन, प्राप्तांक तथा मेरिट सूची का विवरण']}],
+ ['scheme','Scheme eligibility and beneficiaries','योजना की पात्रता एवं लाभार्थी',{infoSought:['The eligibility criteria of the scheme and the list of beneficiaries selected in my area','योजना की पात्रता संबंधी मानदंड तथा मेरे क्षेत्र में चयनित लाभार्थियों की सूची']}]
+],
+gov_admission:[
+ ['merit','Admission on merit','योग्यता के आधार पर प्रवेश',{admReq:'admission',basis:['my consistent academic record and the marks obtained in the previous examination','मेरा निरंतर अच्छा शैक्षणिक रिकॉर्ड तथा पिछली परीक्षा में प्राप्त अंक']}],
+ ['relocate','Admission after relocation / transfer','स्थानांतरण के बाद प्रवेश',{admReq:'admission',basis:['the recent relocation of my family to this city due to the transfer of my father / guardian','पिता / संरक्षक के स्थानांतरण के कारण परिवार का इस शहर में आना']}],
+ ['postmatric','Post-matric scholarship','पोस्ट-मैट्रिक छात्रवृत्ति',{admReq:'scholarship',scholarship:['Post-Matric Scholarship','पोस्ट-मैट्रिक छात्रवृत्ति'],basis:['the annual family income is below the prescribed limit and I have a good academic record','पारिवारिक वार्षिक आय निर्धारित सीमा से कम है तथा मेरा शैक्षणिक रिकॉर्ड अच्छा है']}],
+ ['meritsch','Merit scholarship','मेधा छात्रवृत्ति',{admReq:'scholarship',scholarship:['Merit Scholarship','मेधा छात्रवृत्ति'],basis:['my strong academic performance in the previous examination','पिछली परीक्षा में मेरा उत्कृष्ट शैक्षणिक प्रदर्शन']}],
+ ['hardship','Admission with scholarship (financial hardship)','प्रवेश व छात्रवृत्ति (आर्थिक कठिनाई)',{admReq:'both',basis:['the financial hardship of my family, despite a good academic record','अच्छे शैक्षणिक रिकॉर्ड के बावजूद परिवार की आर्थिक कठिनाई']}]
+],
+gov_correction:[
+ ['aadhaar','Name spelling in Aadhaar card','आधार कार्ड में नाम की वर्तनी',{docType:['Aadhaar Card','आधार कार्ड'],corrField:'name',why:['a clerical error at the time of enrolment','नामांकन के समय हुई लिपिकीय त्रुटि']}],
+ ['marksheet','Date of birth in marksheet / certificate','अंकपत्र / प्रमाण पत्र में जन्म तिथि',{docType:['School Marksheet / Certificate','विद्यालय अंकपत्र / प्रमाण पत्र'],corrField:'dob',why:['a typing error while preparing the record','अभिलेख तैयार करते समय हुई टंकण त्रुटि']}],
+ ['ration','Address in ration card','राशन कार्ड में पता',{docType:['Ration Card','राशन कार्ड'],corrField:'address',why:['an error at the time of data entry','डेटा प्रविष्टि के समय हुई त्रुटि']}],
+ ['voter','Name in voter ID card','मतदाता पहचान पत्र में नाम',{docType:['Voter ID Card','मतदाता पहचान पत्र'],corrField:'name',why:['a spelling error at the time of registration','पंजीकरण के समय हुई वर्तनी की त्रुटि']}],
+ ['birthcert','Name in birth certificate','जन्म प्रमाण पत्र में नाम',{docType:['Birth Certificate','जन्म प्रमाण पत्र'],corrField:'name',why:['an error in the original entry','मूल प्रविष्टि में हुई त्रुटि']}]
+],
+pvt_job:[
+ ['accounts','Accounts / Finance','लेखा / वित्त',{position:['Accounts Executive','अकाउंट्स एक्ज़ीक्यूटिव'],experience:['relevant professional experience in accounting','लेखा कार्य का संबंधित व्यावसायिक अनुभव'],skills:['accounting software, MS Excel, GST and bank reconciliation','अकाउंटिंग सॉफ़्टवेयर, एमएस एक्सेल, जीएसटी तथा बैंक समाधान']}],
+ ['sales','Sales / Marketing','बिक्री / मार्केटिंग',{position:['Sales Executive','सेल्स एक्ज़ीक्यूटिव'],experience:['relevant professional experience in sales','बिक्री का संबंधित व्यावसायिक अनुभव'],skills:['client relationship management, negotiation and target achievement','ग्राहक संबंध प्रबंधन, वार्ता कौशल तथा लक्ष्य प्राप्ति']}],
+ ['software','Software / IT','सॉफ़्टवेयर / आईटी',{position:['Software Developer','सॉफ़्टवेयर डेवलपर'],experience:['relevant professional experience in software development','सॉफ़्टवेयर विकास का संबंधित व्यावसायिक अनुभव'],skills:['programming, problem solving, databases and version control','प्रोग्रामिंग, समस्या समाधान, डेटाबेस तथा वर्ज़न कंट्रोल']}],
+ ['teacher','Teaching','अध्यापन',{position:['Teacher','शिक्षक'],experience:['relevant teaching experience','अध्यापन का संबंधित अनुभव'],skills:['subject knowledge, lesson planning, classroom management and communication','विषय ज्ञान, पाठ योजना, कक्षा प्रबंधन तथा संप्रेषण कौशल']}],
+ ['support','Customer support / Office','ग्राहक सेवा / कार्यालय',{position:['Customer Support Executive','कस्टमर सपोर्ट एक्ज़ीक्यूटिव'],experience:['relevant experience in customer service','ग्राहक सेवा का संबंधित अनुभव'],skills:['communication, problem solving, data entry and MS Office','संप्रेषण, समस्या समाधान, डेटा एंट्री तथा एमएस ऑफ़िस']}],
+ ['fresher','Fresher (no experience)','फ़्रेशर (अनुभव नहीं)',{position:['Trainee / Entry-level position','प्रशिक्षु / प्रारंभिक स्तर का पद'],experience:['no prior professional experience, but a strong willingness to learn','कोई पूर्व व्यावसायिक अनुभव नहीं, किंतु सीखने की प्रबल इच्छा'],skills:['quick learning, teamwork, communication and computer proficiency','शीघ्र सीखने की क्षमता, टीमवर्क, संप्रेषण तथा कंप्यूटर दक्षता']}]
+],
+pvt_leave:[
+ ['sick','Sick leave','बीमारी का अवकाश',{pvtLeaveType:'sick',reason:['I am unwell and the doctor has advised rest','मेरा स्वास्थ्य ठीक नहीं है तथा चिकित्सक ने आराम की सलाह दी है'],handover:['urgent work will be handled in coordination with my team','आवश्यक कार्य टीम के समन्वय से निपटाया जाएगा']}],
+ ['family','Family function','पारिवारिक समारोह',{pvtLeaveType:'casual',reason:['I have to attend an important family function','मुझे परिवार के एक आवश्यक समारोह में सम्मिलित होना है'],handover:['urgent work will be handled in coordination with my team','आवश्यक कार्य टीम के समन्वय से निपटाया जाएगा']}],
+ ['emergency','Family emergency','पारिवारिक आपात स्थिति',{pvtLeaveType:'casual',reason:['a family emergency that requires my immediate presence','एक पारिवारिक आपात स्थिति, जिसमें मेरी तत्काल उपस्थिति आवश्यक है'],handover:['urgent work will be handled in coordination with my team','आवश्यक कार्य टीम के समन्वय से निपटाया जाएगा']}],
+ ['personal','Urgent personal work','आवश्यक व्यक्तिगत कार्य',{pvtLeaveType:'casual',reason:['I have urgent personal work that requires my presence','मेरा एक आवश्यक व्यक्तिगत कार्य है, जिसमें मेरी उपस्थिति आवश्यक है'],handover:['urgent work will be handled in coordination with my team','आवश्यक कार्य टीम के समन्वय से निपटाया जाएगा']}],
+ ['exam','Examination / study','परीक्षा / अध्ययन',{pvtLeaveType:'casual',reason:['I have to appear in an examination','मुझे एक परीक्षा में सम्मिलित होना है'],handover:['urgent work will be handled in coordination with my team','आवश्यक कार्य टीम के समन्वय से निपटाया जाएगा']}],
+ ['vacation','Planned vacation','पूर्व-नियोजित अवकाश यात्रा',{pvtLeaveType:'earned',reason:['a pre-planned family trip','पूर्व-नियोजित पारिवारिक यात्रा'],handover:['pending work will be completed or handed over before I leave','लंबित कार्य जाने से पूर्व पूरा कर लिया जाएगा अथवा सौंप दिया जाएगा']}]
+],
+pvt_resignation:[
+ ['career','Better career opportunity','बेहतर कैरियर अवसर',{reason:['a better career opportunity','बेहतर कैरियर का अवसर'],handover:['I will ensure a smooth handover of all pending work and documents during the notice period','नोटिस अवधि में सभी लंबित कार्य एवं दस्तावेज़ों का सुचारु हस्तांतरण सुनिश्चित किया जाएगा']}],
+ ['study','Higher studies','उच्च शिक्षा',{reason:['my decision to pursue higher studies','उच्च शिक्षा ग्रहण करने का मेरा निर्णय'],handover:['I will ensure a smooth handover of all pending work and documents during the notice period','नोटिस अवधि में सभी लंबित कार्य एवं दस्तावेज़ों का सुचारु हस्तांतरण सुनिश्चित किया जाएगा']}],
+ ['personal','Personal / family reasons','व्यक्तिगत / पारिवारिक कारण',{reason:['personal and family reasons','व्यक्तिगत एवं पारिवारिक कारण'],handover:['I will ensure a smooth handover of all pending work and documents during the notice period','नोटिस अवधि में सभी लंबित कार्य एवं दस्तावेज़ों का सुचारु हस्तांतरण सुनिश्चित किया जाएगा']}],
+ ['relocate','Relocation','अन्यत्र स्थानांतरित होना',{reason:['my relocation to another city','दूसरे शहर में मेरा स्थानांतरण'],handover:['I will ensure a smooth handover of all pending work and documents during the notice period','नोटिस अवधि में सभी लंबित कार्य एवं दस्तावेज़ों का सुचारु हस्तांतरण सुनिश्चित किया जाएगा']}],
+ ['health','Health reasons','स्वास्थ्य कारण',{reason:['health reasons','स्वास्थ्य संबंधी कारण'],handover:['I will ensure a smooth handover of all pending work and documents during the notice period','नोटिस अवधि में सभी लंबित कार्य एवं दस्तावेज़ों का सुचारु हस्तांतरण सुनिश्चित किया जाएगा']}]
+],
+pvt_transfer:[
+ ['parents','Care of parents / family','माता-पिता / परिवार की देखभाल',{reason:['family responsibilities and the need to take care of my parents','पारिवारिक उत्तरदायित्व तथा माता-पिता की देखभाल की आवश्यकता']}],
+ ['health','Health reasons','स्वास्थ्य कारण',{reason:['health reasons, as the required medical care is available at the requested location','स्वास्थ्य कारण, क्योंकि आवश्यक चिकित्सा सुविधा इच्छित स्थान पर उपलब्ध है']}],
+ ['spouse','Spouse working at the requested place','जीवनसाथी इच्छित स्थान पर कार्यरत',{reason:['my spouse is working at the requested location','मेरे जीवनसाथी इच्छित स्थान पर कार्यरत हैं']}],
+ ['edu','Education of children','बच्चों की शिक्षा',{reason:["the education of my children at the requested location",'इच्छित स्थान पर बच्चों की शिक्षा']}]
+],
+pvt_salary:[
+ ['advmed','Advance – medical expenses','अग्रिम – चिकित्सा खर्च',{salReq:'advance',reason:['medical expenses of a family member','परिवार के सदस्य के इलाज का खर्च'],repayment:['equal monthly instalments','समान मासिक किस्तों में']}],
+ ['advedu','Advance – education fees','अग्रिम – शिक्षा शुल्क',{salReq:'advance',reason:['payment of education fees','शिक्षा शुल्क का भुगतान'],repayment:['equal monthly instalments','समान मासिक किस्तों में']}],
+ ['advfamily','Advance – family ceremony / urgent need','अग्रिम – पारिवारिक समारोह / आवश्यक ज़रूरत',{salReq:'advance',reason:['expenses of an important family ceremony / urgent personal need','परिवार के एक महत्वपूर्ण समारोह / आवश्यक व्यक्तिगत ज़रूरत का खर्च'],repayment:['equal monthly instalments','समान मासिक किस्तों में']}],
+ ['pending','Pending salary not received','बकाया वेतन प्राप्त नहीं हुआ',{salReq:'pending',reason:['my salary for the said period has not been credited so far, and I request its release at the earliest','उक्त अवधि का मेरा वेतन अब तक जमा नहीं हुआ है, जिसे शीघ्र जारी करने का अनुरोध है']}],
+ ['revision','Salary review / increment','वेतन समीक्षा / वेतन वृद्धि',{salReq:'revision',reason:['my additional responsibilities and consistent performance during the past period','पिछली अवधि में मेरी अतिरिक्त ज़िम्मेदारियाँ तथा निरंतर अच्छा प्रदर्शन']}]
+],
+pvt_bank:[
+ ['bankcontact','Bank – update mobile number / address','बैंक – मोबाइल नंबर / पता अद्यतन',{party:'bank',matter:['updating my contact details in my account','मेरे खाते में संपर्क विवरण अद्यतन करना'],request:['Please update my registered mobile number and address in your records as per the documents enclosed, and confirm the same in writing','कृपया संलग्न दस्तावेज़ों के अनुसार अपने अभिलेख में मेरा पंजीकृत मोबाइल नंबर एवं पता अद्यतन करें तथा लिखित पुष्टि प्रदान करें']}],
+ ['bankstmt','Bank – account statement','बैंक – खाता विवरण (स्टेटमेंट)',{party:'bank',matter:['issue of an account statement','खाता विवरण (स्टेटमेंट) जारी करना'],request:['Please issue a statement of my account for the required period','कृपया अपेक्षित अवधि का मेरा खाता विवरण जारी करें']}],
+ ['bankclose','Bank – close account','बैंक – खाता बंद करना',{party:'bank',matter:['closure of my account','मेरे खाते को बंद करना'],request:['Please close my account and transfer the remaining balance, if any, as per the procedure, and confirm the closure in writing','कृपया प्रक्रिया के अनुसार मेरा खाता बंद कर शेष राशि, यदि कोई हो, स्थानांतरित करें तथा बंद होने की लिखित पुष्टि दें']}],
+ ['inclaim','Insurance – claim status','बीमा – क्लेम की स्थिति',{party:'insurance',matter:['the status of my insurance claim','मेरे बीमा क्लेम की स्थिति'],request:['Please inform me of the present status of my claim and the further documents, if any, required for its settlement','कृपया मेरे क्लेम की वर्तमान स्थिति तथा उसके निस्तारण हेतु आवश्यक अन्य दस्तावेज़, यदि कोई हों, से अवगत कराएँ']}],
+ ['innominee','Insurance – change of nominee / duplicate policy','बीमा – नामांकित बदलना / डुप्लीकेट पॉलिसी',{party:'insurance',matter:['a change of nominee / issue of a duplicate policy document','नामांकित व्यक्ति में परिवर्तन / डुप्लीकेट पॉलिसी दस्तावेज़ जारी करना'],request:['Please carry out the change in the nominee details as per the enclosed documents and issue a duplicate policy document, if required','कृपया संलग्न दस्तावेज़ों के अनुसार नामांकित व्यक्ति का विवरण बदलें तथा आवश्यकता होने पर डुप्लीकेट पॉलिसी दस्तावेज़ जारी करें']}],
+ ['deposit','Landlord – return of security deposit','मकान मालिक – सिक्योरिटी डिपॉज़िट वापसी',{party:'landlord',matter:['return of my security deposit','मेरे सिक्योरिटी डिपॉज़िट की वापसी'],request:['Please refund my security deposit, after any lawful deductions with details, as I have vacated / will vacate the premises','कृपया परिसर खाली करने के बाद विधिसम्मत कटौतियों (विवरण सहित) के उपरांत मेरा सिक्योरिटी डिपॉज़िट लौटाएँ']}],
+ ['repair','Landlord – repair of premises','मकान मालिक – परिसर की मरम्मत',{party:'landlord',matter:['repairs required in the rented premises','किराये के परिसर में आवश्यक मरम्मत'],request:['Please arrange the necessary repairs in the premises at the earliest, as they affect safe and comfortable use','कृपया परिसर में आवश्यक मरम्मत शीघ्र कराएँ, क्योंकि इससे सुरक्षित एवं सुविधाजनक उपयोग प्रभावित हो रहा है']}],
+ ['cancel','Service provider – cancel service','सेवा प्रदाता – सेवा बंद करना',{party:'service',matter:['cancellation of my service / connection','मेरी सेवा / कनेक्शन को बंद करना'],request:['Please cancel my service / connection with effect from the date mentioned and confirm that no further charges will be applied after that date','कृपया उल्लिखित तिथि से मेरी सेवा / कनेक्शन बंद करें तथा पुष्टि करें कि उसके बाद कोई शुल्क नहीं लगाया जाएगा']}],
+ ['billing','Service provider – billing correction','सेवा प्रदाता – बिल में सुधार',{party:'service',matter:['an incorrect charge in my bill','मेरे बिल में ग़लत शुल्क'],request:['Please verify the charges in my bill, correct the error and issue a revised bill','कृपया मेरे बिल के शुल्कों की जाँच कर त्रुटि सुधारें तथा संशोधित बिल जारी करें']}]
+],
+pvt_complaint:[
+ ['defect','Defective product – refund','दोषपूर्ण उत्पाद – रिफंड',{cKind:'refund',matter:['a defective product delivered to me','मुझे प्राप्त दोषपूर्ण उत्पाद'],facts:['The product delivered to me is defective and does not work properly','मुझे दिया गया उत्पाद दोषपूर्ण है तथा ठीक से कार्य नहीं करता'],resolution:['Refund of the full amount to my original payment method','पूरी राशि का मूल भुगतान माध्यम में रिफंड']}],
+ ['delivery','Delayed / non-delivery – refund','विलंबित / अप्राप्त डिलीवरी – रिफंड',{cKind:'refund',matter:['non-delivery of my order','मेरे ऑर्डर की डिलीवरी न होना'],facts:['My order has not been delivered within the promised time, and it is no longer of use to me','मेरा ऑर्डर वादे के समय में डिलीवर नहीं हुआ और अब मेरे किसी काम का नहीं है'],resolution:['Cancellation of the order and refund of the full amount','ऑर्डर निरस्त कर पूरी राशि का रिफंड']}],
+ ['excess','Excess amount charged','अधिक राशि वसूली गई',{cKind:'refund',matter:['an excess amount charged to me','मुझसे अधिक राशि वसूल किया जाना'],facts:['An amount higher than the agreed / displayed price has been charged to me','मुझसे सहमत / प्रदर्शित मूल्य से अधिक राशि वसूल की गई है'],resolution:['Refund of the excess amount charged','वसूली गई अतिरिक्त राशि का रिफंड']}],
+ ['service','Poor service','खराब सेवा',{cKind:'complaint',matter:['deficiency in the service provided','प्रदान की गई सेवा में कमी'],facts:['The service provided to me has been poor and not as promised, despite my earlier requests','मेरे पूर्व अनुरोधों के बावजूद मुझे प्रदान की गई सेवा खराब रही तथा वादे के अनुरूप नहीं थी'],resolution:['Rectification of the deficiency and appropriate compensation, if applicable','कमी का निराकरण तथा लागू होने पर उचित क्षतिपूर्ति']}],
+ ['unauth','Unauthorised charge on account','खाते पर अनधिकृत शुल्क',{cKind:'account',matter:['an unauthorised charge on my account','मेरे खाते पर अनधिकृत शुल्क'],facts:['A charge that I did not authorise has been applied to my account','मेरे खाते पर एक ऐसा शुल्क लगाया गया है जिसकी मैंने अनुमति नहीं दी थी'],resolution:['Investigation of the charge and reversal of the amount','शुल्क की जाँच तथा राशि की वापसी']}],
+ ['subscr','Cancel subscription / close account','सदस्यता रद्द / खाता बंद',{cKind:'account',matter:['cancellation of my subscription / account','मेरी सदस्यता / खाते को रद्द करना'],facts:['I no longer wish to continue the subscription / account and request its cancellation','मैं सदस्यता / खाते को आगे जारी नहीं रखना चाहता और उसे रद्द करने का अनुरोध करता हूँ'],resolution:['Cancellation of the subscription / account and confirmation that no further charges will apply','सदस्यता / खाते को रद्द करना तथा पुष्टि कि आगे कोई शुल्क नहीं लगेगा']}]
+],
+pvt_admission:[
+ ['new','New admission','नया प्रवेश',{padmReq:'admission',details:['I request you to kindly consider my application in the current admission session.','निवेदन है कि वर्तमान प्रवेश सत्र में मेरे आवेदन पर विचार किया जाए।']}],
+ ['relocate','Admission after relocation','स्थानांतरण के बाद प्रवेश',{padmReq:'admission',details:['Our family has recently relocated to this city due to a change in the place of work of my father / guardian, and I therefore seek admission in the current session.','पिता / संरक्षक के कार्यस्थल में परिवर्तन के कारण हमारा परिवार हाल ही में इस शहर में आया है, इसलिए वर्तमान सत्र में प्रवेश का निवेदन है।']}],
+ ['fin','Fee concession – financial hardship','शुल्क रियायत – आर्थिक कठिनाई',{padmReq:'concession',concessionBasis:['the family is facing financial hardship, while the academic record remains consistently good','परिवार आर्थिक कठिनाई का सामना कर रहा है, जबकि शैक्षणिक रिकॉर्ड निरंतर अच्छा है']}],
+ ['merit','Fee concession – merit','शुल्क रियायत – योग्यता',{padmReq:'concession',concessionBasis:['a consistently strong academic performance in the previous examinations','पिछली परीक्षाओं में निरंतर उत्कृष्ट शैक्षणिक प्रदर्शन']}],
+ ['sibling','Fee concession – sibling studying here','शुल्क रियायत – भाई/बहन यहीं पढ़ रहे हैं',{padmReq:'concession',concessionBasis:['my sibling is already studying in this institution, and the family seeks a concession as per the institution policy','मेरे भाई/बहन इसी संस्था में पहले से अध्ययनरत हैं, अतः संस्था की नीति के अनुसार रियायत का निवेदन है']}],
+ ['both','Admission with fee concession','प्रवेश के साथ शुल्क रियायत',{padmReq:'both',concessionBasis:['the financial condition of the family, along with a good academic record','परिवार की आर्थिक स्थिति तथा अच्छा शैक्षणिक रिकॉर्ड']}]
+]
+};
+function topicList(typeId){return (TOPICS[typeId]||[]).map(t=>({id:t[0],l:{en:t[1],hi:t[2]},fill:t[3]}));}
+function topicFill(typeId,topicId,lang){
+  const t=(TOPICS[typeId]||[]).find(x=>x[0]===topicId);const out={};
+  if(!t)return out;
+  Object.keys(t[3]).forEach(k=>{const val=t[3][k];out[k]=Array.isArray(val)?val[lang==='hi'?1:0]:val;});
+  return out;
+}
+
+const CATS={gov:S('Government','सरकारी'),pvt:S('Private sector','निजी क्षेत्र')};
+
+/* ---- engine ---- */
+function allFields(type){return [...COMMON_RECIP,...type.fields,...COMMON_APPL,...COMMON_EXTRA];}
+function isReq(f,r){return !!f.req||!!(f.reqIf&&f.reqIf(r||{}));}
+
+function resolve(type,vals,lang){
+  const v={},r={};
+  const longText=new Set(type.fields.filter(f=>f.type==='textarea').map(f=>f.id));
+  allFields(type).forEach(f=>{
+    const raw=String(vals[f.id]==null?'':vals[f.id]).trim();
+    r[f.id]=raw;
+    if(!raw){v[f.id]='';return;}
+    if(f.type==='select'){const o=f.options.find(o=>o.v===raw);v[f.id]=o?o.l[lang]:raw;}
+    else if(f.type==='date'){v[f.id]=fmtDate(raw,lang);}
+    else if(f.id==='address'||f.id==='orgAddress'){v[f.id]=raw.replace(/\s*\n\s*/g,', ').replace(/[,\s]+$/,'');}
+    else if(f.type==='textarea'){let t=raw.replace(/\s*\n\s*/g,' ');if(longText.has(f.id))t=t.replace(/[\s.।]+$/,'');v[f.id]=t;}
+    else if(f.id==='amount'){v[f.id]=/^[\d,]+(\.\d+)?$/.test(raw)?'₹'+raw:raw;}
+    else v[f.id]=raw;
+  });
+  if(r.fromDate&&r.toDate){v.days=Math.round((new Date(r.toDate)-new Date(r.fromDate))/864e5)+1;if(!(v.days>0))v.days='';}else v.days='';
+  return {v,r};
+}
+
+function buildLetter(type,vals,lang){
+  const {v,r}=resolve(type,vals,lang);
+  const hi=lang==='hi';
+  const subject=r.subject||type.subject(v,r)[lang];
+  const paras=(type.body(v,r)[lang]||[]).filter(Boolean);
+  if(r.details)paras.push((hi?'अतिरिक्त विवरण: ':'Additional details: ')+r.details.replace(/\n+/g,' '));
+  const L=[];
+  L.push(hi?'सेवा में,':'To,');
+  L.push(r.recipientTitle);L.push(r.orgName);
+  if(r.orgAddress)r.orgAddress.split(/\n/).map(s=>s.trim()).filter(Boolean).forEach(s=>L.push(s));
+  L.push('');
+  L.push((hi?'दिनांक: ':'Date: ')+v.date);
+  if(r.place)L.push((hi?'स्थान: ':'Place: ')+r.place);
+  L.push('');
+  L.push((hi?'विषय: ':'Subject: ')+subject.replace(/[\s.।]+$/,''));
+  L.push('');
+  L.push(hi?'महोदय / महोदया,':'Respected Sir / Madam,');
+  L.push('');
+  paras.forEach(p=>{L.push(p);L.push('');});
+  L.push(hi?'धन्यवाद।':'Thanking you.');
+  L.push('');
+  L.push(hi?'भवदीय,':'Yours faithfully,');
+  L.push('');L.push('');
+  L.push(r.name);
+  r.address.split(/\n/).map(s=>s.trim()).filter(Boolean).forEach(s=>L.push(s));
+  if(r.phone)L.push((hi?'मोबाइल: ':'Mobile: ')+r.phone);
+  if(r.email)L.push((hi?'ईमेल: ':'Email: ')+r.email);
+  if(r.enclosures){
+    const items=r.enclosures.split(/\n/).map(s=>s.trim()).filter(Boolean);
+    if(items.length){L.push('');L.push(hi?'संलग्नक:':'Enclosures:');items.forEach((s,i)=>L.push(`${i+1}. ${s}`));}
+  }
+  return L.join('\n');
+}
+
+function sampleFor(type,f,lang){
+  let s=(type.cs&&type.cs[f.id])||f.s;
+  if(s===undefined)return '';
+  if(typeof s==='number')return isoToday(s);
+  if(typeof s==='object')return s[lang];
+  return s;
+}
+
+const UIL={
+ en:{
+  topicLabel:'Select subject (ready-made content)',topicNone:'— Choose a subject to fill the matter automatically —',topicHint:'Choosing a subject fills in the matter fields with suitable formal wording. Then add your name, address and dates; you can edit any field or the final letter.',
+  topicDone:'Subject applied and letter generated. Please check the details.',topicFilled:'Subject applied. Please complete the remaining details to generate the letter.',
+  skip:'Skip to form',subtitle:'Formal application and request letters for government and private sector',
+  hCat:'1. Category and type',hForm:'2. Details',hPrev:'3. Letter preview (editable)',
+  privT:'Privacy',privB:'Everything you type is processed only in your browser. Nothing is sent to any server, and nothing is saved after you close or refresh this page.',
+  generate:'Generate',regenerate:'Regenerate',copy:'Copy',print:'Print',download:'Download as TXT',resetForm:'Reset form',resetLetter:'Reset letter',sample:'Fill sample data',
+  empty:'Fill in the form and press “Generate”. The letter will appear here and you can edit it directly.',
+  letterLabel:'Generated letter text (you can edit it)',
+  verifyT:'Please verify before sending',verifyB:'This tool prepares a neutral, formal draft from the details you enter. Departments and organisations may follow their own formats, wording, fees or enclosure rules. Check every name, date, number and the recipient’s details, and adapt the letter if your office requires a specific format.',
+  footer:'Drafts are generated from fixed templates, not by AI, and are not legal advice.',
+  secRecip:'Recipient',secDetails:'Application details',secAppl:'Applicant',secExtra:'Extras',
+  select:'— Select —',
+  e_req:l=>`Please enter “${l}”.`,e_sel:l=>`Please select “${l}”.`,e_date:l=>`Please choose a date for “${l}”.`,
+  e_email:'Please enter a valid email address.',e_phone:'Please enter a valid phone number (7–16 digits).',e_amount:'Please enter the amount as a number.',e_order:'The end date cannot be before the start date.',
+  errSum:n=>`Please fix ${n} field${n>1?'s':''} before generating:`,
+  generated:'Letter generated. You can edit it below.',copied:'Letter copied to clipboard.',copyFail:'Could not copy. Please select the text and copy manually.',
+  downloaded:'Download started.',sampleDone:'Sample data filled in.',formReset:'Form reset.',letterReset:'Letter cleared.',
+  confirmOver:'You have edited the letter manually. Regenerating will replace your edits. Continue?',
+  confirmForm:'Clear all entered details?',langNote:'Language changed. Press “Regenerate” to rebuild the letter in this language (your manual edits will be replaced).',
+  reqSr:' (required)',nothing:'Nothing to copy yet.'
+ },
+ hi:{
+  topicLabel:'विषय चुनें (तैयार सामग्री)',topicNone:'— विषय चुनें, पत्र का मजमून अपने-आप भर जाएगा —',topicHint:'विषय चुनने पर संबंधित फ़ील्ड में उपयुक्त औपचारिक भाषा अपने-आप भर जाती है। फिर अपना नाम, पता व तिथियाँ भरें; आप किसी भी फ़ील्ड या अंतिम पत्र को बदल सकते हैं।',
+  topicDone:'विषय लागू हुआ और पत्र तैयार है। कृपया विवरण जाँच लें।',topicFilled:'विषय लागू हुआ। पत्र बनाने के लिए शेष विवरण भरें।',
+  skip:'फ़ॉर्म पर जाएँ',subtitle:'सरकारी एवं निजी क्षेत्र के लिए औपचारिक आवेदन और अनुरोध पत्र',
+  hCat:'1. श्रेणी और प्रकार',hForm:'2. विवरण',hPrev:'3. पत्र पूर्वावलोकन (संपादन योग्य)',
+  privT:'गोपनीयता',privB:'आप जो भी लिखते हैं वह केवल आपके ब्राउज़र में ही प्रोसेस होता है। कोई जानकारी किसी सर्वर पर नहीं भेजी जाती और पेज बंद या रीफ़्रेश करने पर कुछ सेव नहीं रहता।',
+  generate:'पत्र बनाएँ',regenerate:'दोबारा बनाएँ',copy:'कॉपी करें',print:'प्रिंट करें',download:'TXT के रूप में डाउनलोड',resetForm:'फ़ॉर्म रीसेट करें',resetLetter:'पत्र रीसेट करें',sample:'नमूना डेटा भरें',
+  empty:'फ़ॉर्म भरकर “पत्र बनाएँ” दबाएँ। पत्र यहीं दिखेगा और आप उसे सीधे संपादित कर सकते हैं।',
+  letterLabel:'तैयार पत्र का पाठ (आप इसे संपादित कर सकते हैं)',
+  verifyT:'भेजने से पहले कृपया जाँच लें',verifyB:'यह टूल आपके दिए विवरण से एक सामान्य, औपचारिक मसौदा तैयार करता है। विभाग या संस्थाएँ अपना निर्धारित प्रारूप, शब्दावली, शुल्क या संलग्नक नियम अपना सकती हैं। हर नाम, तिथि, संख्या और प्राप्तकर्ता का विवरण जाँचें तथा आवश्यकता होने पर पत्र को निर्धारित प्रारूप के अनुसार बदलें।',
+  footer:'मसौदे निश्चित टेम्पलेट से बनते हैं, AI से नहीं, और ये कानूनी सलाह नहीं हैं।',
+  secRecip:'प्राप्तकर्ता',secDetails:'आवेदन का विवरण',secAppl:'आवेदक',secExtra:'अतिरिक्त',
+  select:'— चुनें —',
+  e_req:l=>`कृपया “${l}” दर्ज करें।`,e_sel:l=>`कृपया “${l}” चुनें।`,e_date:l=>`कृपया “${l}” के लिए तिथि चुनें।`,
+  e_email:'कृपया सही ईमेल पता दर्ज करें।',e_phone:'कृपया सही फ़ोन नंबर दर्ज करें (7–16 अंक)।',e_amount:'कृपया राशि अंकों में दर्ज करें।',e_order:'समाप्ति तिथि प्रारंभ तिथि से पहले नहीं हो सकती।',
+  errSum:n=>`पत्र बनाने से पहले कृपया ${n} फ़ील्ड ठीक करें:`,
+  generated:'पत्र तैयार है। आप इसे नीचे संपादित कर सकते हैं।',copied:'पत्र क्लिपबोर्ड पर कॉपी हो गया।',copyFail:'कॉपी नहीं हो सका। कृपया पाठ चुनकर स्वयं कॉपी करें।',
+  downloaded:'डाउनलोड शुरू हो गया।',sampleDone:'नमूना डेटा भर दिया गया।',formReset:'फ़ॉर्म रीसेट हो गया।',letterReset:'पत्र हटा दिया गया।',
+  confirmOver:'आपने पत्र में बदलाव किए हैं। दोबारा बनाने पर वे बदलाव हट जाएँगे। जारी रखें?',
+  confirmForm:'दर्ज किया गया सारा विवरण हटाएँ?',langNote:'भाषा बदली गई है। इस भाषा में पत्र दोबारा बनाने के लिए “दोबारा बनाएँ” दबाएँ (आपके हाथ से किए गए बदलाव हट जाएँगे)।',
+  reqSr:' (आवश्यक)',nothing:'अभी कॉपी करने के लिए कुछ नहीं है।'
+ }
+};
+
+function collectErrors(type,vals,lang){
+  const U=UIL[lang],errs=[];
+  allFields(type).forEach(f=>{
+    const val=String(vals[f.id]==null?'':vals[f.id]).trim(),label=f.l[lang];
+    if(!val){
+      if(isReq(f,vals))errs.push({id:f.id,msg:f.type==='select'?U.e_sel(label):f.type==='date'?U.e_date(label):U.e_req(label)});
+      return;
+    }
+    if(f.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val))errs.push({id:f.id,msg:U.e_email});
+    if(f.id==='phone'&&!/^\+?[\d\s()-]{7,16}$/.test(val))errs.push({id:f.id,msg:U.e_phone});
+    if(f.id==='amount'&&!/\d/.test(val))errs.push({id:f.id,msg:U.e_amount});
+  });
+  const ids=new Set(allFields(type).map(f=>f.id));
+  if(ids.has('fromDate')&&ids.has('toDate')&&vals.fromDate&&vals.toDate&&vals.toDate<vals.fromDate)errs.push({id:'toDate',msg:U.e_order});
+  return errs;
+}
+/*DOM*/
+/* ================= UI ================= */
+const $=s=>document.querySelector(s);
+const state={lang:'en',cat:'gov',typeId:'gov_leave',vals:{date:isoToday(0)},generated:false,edited:false,letterLang:'en',topic:{}};
+
+function applyTopic(topicId){
+  const type=curType();
+  state.topic[type.id]=topicId||'';
+  if(!topicId){renderForm();return;}
+  const fill=topicFill(type.id,topicId,state.lang);
+  Object.keys(fill).forEach(k=>{state.vals[k]=fill[k];});
+  /* a topic's subject line is built automatically from the filled fields */
+  state.vals.subject='';
+  clearErrors();renderForm();
+  const errs=collectErrors(type,state.vals,state.lang);
+  if(errs.length===0){
+    setLetter(buildLetter(type,state.vals,state.lang),state.lang);
+    toast(U().topicDone);
+    if(window.innerWidth<1280)$('#previewCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }else{
+    showErrors(errs);
+    toast(U().topicFilled);
+  }
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const curType=()=>TYPES.find(t=>t.id===state.typeId);
+const U=()=>UIL[state.lang];
+let toastTimer;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200);}
+
+function applyI18n(){
+  document.documentElement.lang=state.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(U()[k]!==undefined&&typeof U()[k]==='string')el.textContent=U()[k];});
+  $('#lang-en').setAttribute('aria-pressed',state.lang==='en');
+  $('#lang-hi').setAttribute('aria-pressed',state.lang==='hi');
+  $('#curTypeName').textContent=curType().t[state.lang];
+}
+function renderCats(){
+  $('#cats').innerHTML=Object.keys(CATS).map(k=>`<button type="button" data-cat="${k}" aria-pressed="${state.cat===k}">${esc(CATS[k][state.lang])}</button>`).join('');
+}
+function renderTypes(){
+  $('#types').innerHTML=TYPES.filter(t=>t.cat===state.cat).map(t=>`<li><button type="button" data-type="${t.id}" aria-current="${t.id===state.typeId}"><span class="t">${esc(t.t[state.lang])}</span><span class="d">${esc(t.d[state.lang])}</span></button></li>`).join('');
+}
+function fieldHTML(f){
+  const lang=state.lang,id='f-'+f.id,val=state.vals[f.id]==null?'':state.vals[f.id];
+  const req=isReq(f,state.vals);
+  const label=`<label for="${id}">${esc(f.l[lang])}<span class="req" data-reqmark="${f.id}" ${req?'':'hidden'} aria-hidden="true"> *</span></label>`;
+  const common=`id="${id}" name="${f.id}" aria-describedby="err-${f.id}${f.hint?` hint-${f.id}`:''}" ${req?'aria-required="true"':''}`;
+  const ph=f.ph?` placeholder="${esc(f.ph[lang])}"`:'';
+  const ac=f.ac?` autocomplete="${f.ac}"`:' autocomplete="off"';
+  let ctl;
+  if(f.type==='select')ctl=`<select ${common}><option value="">${esc(U().select)}</option>${f.options.map(o=>`<option value="${o.v}" ${val===o.v?'selected':''}>${esc(o.l[lang])}</option>`).join('')}</select>`;
+  else if(f.type==='textarea')ctl=`<textarea ${common} rows="${f.rows||3}"${ph}${ac} maxlength="1500">${esc(val)}</textarea>`;
+  else ctl=`<input type="${f.type}" ${common} value="${esc(val)}"${ph}${ac} maxlength="200"${f.type==='tel'?' inputmode="tel"':''}>`;
+  return `<div class="field${f.wide?' wide':''}">${label}${ctl}${f.hint?`<div id="hint-${f.id}" class="err" style="color:var(--muted)">${esc(f.hint[lang])}</div>`:''}<div class="err" id="err-${f.id}"></div></div>`;
+}
+function renderForm(){
+  const type=curType(),u=U();
+  const sec=(title,fields)=>`<h3>${esc(title)}</h3><div class="grid2">${fields.map(fieldHTML).join('')}</div>`;
+  const tl=topicList(type.id);
+  const topicBox=tl.length?`<div class="topicbox"><label for="f-topic">${esc(u.topicLabel)}</label><select id="f-topic" aria-describedby="hint-topic"><option value="">${esc(u.topicNone)}</option>${tl.map(t=>`<option value="${t.id}" ${state.topic[type.id]===t.id?'selected':''}>${esc(t.l[state.lang])}</option>`).join('')}</select><div id="hint-topic" class="topichint">${esc(u.topicHint)}</div></div>`:'';
+  $('#form').innerHTML=topicBox+sec(u.secRecip,COMMON_RECIP)+sec(u.secDetails,type.fields)+sec(u.secAppl,COMMON_APPL)+sec(u.secExtra,COMMON_EXTRA);
+  $('#curTypeName').textContent=type.t[state.lang];
+}
+function updateReqMarks(){
+  allFields(curType()).forEach(f=>{
+    const m=document.querySelector(`[data-reqmark="${f.id}"]`),inp=$('#f-'+f.id);
+    const req=isReq(f,state.vals);
+    if(m)m.hidden=!req;
+    if(inp){if(req)inp.setAttribute('aria-required','true');else inp.removeAttribute('aria-required');}
+  });
+}
+function clearErrors(){
+  document.querySelectorAll('#form .err[id^="err-"]').forEach(e=>e.textContent='');
+  document.querySelectorAll('#form [aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));
+  const s=$('#errSummary');s.hidden=true;s.innerHTML='';
+}
+function showErrors(errs){
+  clearErrors();
+  errs.forEach(e=>{const m=$('#err-'+e.id),i=$('#f-'+e.id);if(m)m.textContent=e.msg;if(i)i.setAttribute('aria-invalid','true');});
+  const s=$('#errSummary');
+  s.innerHTML=`<strong>${esc(U().errSum(errs.length))}</strong><ul>${errs.map(e=>`<li><a href="#f-${e.id}" data-focus="${e.id}">${esc(e.msg)}</a></li>`).join('')}</ul>`;
+  s.hidden=false;s.focus();
+}
+function setLetterButtons(){
+  const on=state.generated;
+  ['#btnRegen','#btnCopy','#btnPrint','#btnTxt','#btnResetLetter'].forEach(b=>$(b).disabled=!on);
+  $('#letter').disabled=!on;
+  $('#emptyMsg').hidden=on;
+}
+function setLetter(text,lang){
+  const t=$('#letter');t.value=text;t.lang=lang;state.generated=true;state.edited=false;state.letterLang=lang;setLetterButtons();
+}
+function generate(){
+  const errs=collectErrors(curType(),state.vals,state.lang);
+  if(errs.length){showErrors(errs);return;}
+  clearErrors();
+  if(state.generated&&state.edited&&!confirm(U().confirmOver))return;
+  setLetter(buildLetter(curType(),state.vals,state.lang),state.lang);
+  toast(U().generated);
+  if(window.innerWidth<1280)$('#previewCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function fillSample(){
+  const type=curType();
+  allFields(type).forEach(f=>{const s=sampleFor(type,f,state.lang);if(s!=='')state.vals[f.id]=s;});
+  state.vals.subject='';
+  clearErrors();renderForm();toast(U().sampleDone);
+}
+function resetForm(){
+  if(!confirm(U().confirmForm))return;
+  state.vals={date:isoToday(0)};state.topic={};clearErrors();renderForm();toast(U().formReset);
+}
+function resetLetter(){
+  $('#letter').value='';state.generated=false;state.edited=false;setLetterButtons();toast(U().letterReset);
+}
+function setType(id,cat){
+  state.typeId=id;if(cat)state.cat=cat;
+  clearErrors();renderCats();renderTypes();renderForm();$('#curTypeName').textContent=curType().t[state.lang];
+}
+function setLang(l){
+  if(l===state.lang)return;
+  /* if the matter fields still hold the untouched topic text, re-fill them in the new language */
+  const tid=state.topic[state.typeId];let refill=false;
+  if(tid){
+    const old=topicFill(state.typeId,tid,state.lang);
+    refill=Object.keys(old).every(k=>String(state.vals[k]||'')===old[k]);
+  }
+  state.lang=l;
+  if(refill){const nf=topicFill(state.typeId,tid,l);Object.keys(nf).forEach(k=>{state.vals[k]=nf[k];});}
+  applyI18n();renderCats();renderTypes();renderForm();
+  if(state.generated){
+    if(!state.edited&&collectErrors(curType(),state.vals,l).length===0){setLetter(buildLetter(curType(),state.vals,l),l);}
+    else toast(U().langNote);
+  }
+}
+async function copyLetter(){
+  const t=$('#letter');if(!t.value){toast(U().nothing);return;}
+  try{
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t.value);}
+    else{t.disabled=false;t.select();if(!document.execCommand('copy'))throw new Error('x');}
+    toast(U().copied);
+  }catch(e){toast(U().copyFail);}
+}
+function printLetter(){
+  $('#printArea').textContent=$('#letter').value;
+  window.print();
+}
+function downloadTxt(){
+  const text=$('#letter').value;
+  const blob=new Blob(['\ufeff'+text.replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`application-letter-${state.typeId}-${isoToday(0)}.txt`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  toast(U().downloaded);
+}
+
+/* events */
+$('#lang-en').addEventListener('click',()=>setLang('en'));
+$('#lang-hi').addEventListener('click',()=>setLang('hi'));
+$('#cats').addEventListener('click',e=>{
+  const b=e.target.closest('[data-cat]');if(!b)return;
+  const c=b.dataset.cat;if(c===state.cat)return;
+  const first=TYPES.find(t=>t.cat===c);setType(first.id,c);
+});
+$('#types').addEventListener('click',e=>{const b=e.target.closest('[data-type]');if(b)setType(b.dataset.type);});
+$('#form').addEventListener('change',e=>{
+  if(e.target.id==='f-topic')applyTopic(e.target.value);
+});
+$('#form').addEventListener('input',e=>{
+  const n=e.target.name;if(!n)return;
+  state.vals[n]=e.target.value;
+  const m=$('#err-'+n);if(m)m.textContent='';e.target.removeAttribute('aria-invalid');
+  if(e.target.tagName==='SELECT')updateReqMarks();
+});
+$('#form').addEventListener('submit',e=>{e.preventDefault();generate();});
+$('#errSummary').addEventListener('click',e=>{
+  const a=e.target.closest('[data-focus]');if(!a)return;
+  e.preventDefault();const i=$('#f-'+a.dataset.focus);if(i){i.focus();i.scrollIntoView({block:'center'});}
+});
+$('#btnGen').addEventListener('click',generate);
+$('#btnRegen').addEventListener('click',generate);
+$('#btnSample').addEventListener('click',fillSample);
+$('#btnResetForm').addEventListener('click',resetForm);
+$('#btnResetLetter').addEventListener('click',resetLetter);
+$('#btnCopy').addEventListener('click',copyLetter);
+$('#btnPrint').addEventListener('click',printLetter);
+$('#btnTxt').addEventListener('click',downloadTxt);
+$('#letter').addEventListener('input',()=>{state.edited=true;});
+window.addEventListener('beforeprint',()=>{if(state.generated)$('#printArea').textContent=$('#letter').value;});
+
+/* init */
+applyI18n();renderCats();renderTypes();renderForm();setLetterButtons();
+</script>
+</body>
+</html>
