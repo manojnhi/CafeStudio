@@ -1,0 +1,92 @@
+{
+  "name": "cafe-studio",
+  "productName": "Cafe Studio",
+  "version": "1.5.0",
+  "description": "Cafe Studio - all your shop tools in one desktop app",
+  "main": "main.js",
+  "author": "Cafe Studio",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "39.8.10",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "com.cafestudio.app",
+    "productName": "Cafe Studio",
+    "asar": false,
+    "electronLanguages": [
+      "en-US",
+      "hi"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "tool-preload.js",
+      "features.js",
+      "jobs.js",
+      "sync.js",
+      "summary.js",
+      "pdfmaker.js",
+      "quick.js",
+      "scan-once.ps1",
+      "icon.png",
+      "shell/**",
+      "sender/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "default-tools",
+        "to": "default-tools"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "executableName": "Cafe Studio",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Cafe Studio",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "runAfterFinish": true,
+      "artifactName": "Cafe-Studio-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Cafe-Studio-Portable-${version}.${ext}"
+    }
+  },
+  "dependencies": {
+    "adm-zip": "0.5.18",
+    "electron-updater": "6.8.12",
+    "qrcode": "1.5.4",
+    "nodemailer": "7.0.13"
+  }
+}
