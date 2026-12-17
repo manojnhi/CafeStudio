@@ -146,6 +146,11 @@ body.dragging #drop{display:grid}
 body.locked [data-admin]{display:none!important}
 #lockbtn[hidden],#themebtn[hidden],.btn[hidden]{display:none!important}
 @media (max-width:1280px){#acts .ib span,#lockbtn span{display:none}}
+#clock{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;padding:0 12px 0 6px;font-variant-numeric:tabular-nums;-webkit-app-region:no-drag;cursor:default}
+#clock b{white-space:nowrap;font-size:14px;font-weight:650;letter-spacing:.01em}#clock span{white-space:nowrap;font-size:11px;color:var(--mut)}
+@media (max-width:1100px){#clock span{display:none}}
+@media (max-width:1000px){#tname{display:none}#acts .ib span{display:none}}
+@media (max-width:860px){#brand .bt{display:none}#brand{padding-right:6px}#acts #zv{min-width:0}}
 #tname em{display:none}
 @media (min-width:1500px){#tname em{display:block}}
 .page{padding:34px 40px 56px;max-width:1120px}
@@ -217,7 +222,7 @@ code.big{font:700 18px Consolas,monospace;letter-spacing:.08em;padding:6px 12px}
 <header id="top">
   <div id="brand">
     <img src="logo.png" alt="">
-    Cafe Studio
+    <span class="bt">Cafe Studio</span>
   </div>
   <nav id="menus" aria-label="Menu"><button data-m="file">File</button><button data-m="edit">Edit</button><button data-m="view">View</button><button data-m="tools">Tools</button><button data-m="help">Help</button></nav>
   <div id="bar">
@@ -227,12 +232,13 @@ code.big{font:700 18px Consolas,monospace;letter-spacing:.08em;padding:6px 12px}
       <button class="ib" data-c="reload" title="Reload (F5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
       <span class="sep"></span>
       <button class="ib" data-c="zoom" data-a="-0.1" title="Zoom out (Ctrl -)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-      <button class="ib" id="zv" data-c="zoom" data-a="0" title="Reset zoom (Ctrl 0)">100%</button>
+      <button class="ib" id="zv" data-c="zoom" data-a="0" title="Fit tool to the window (Ctrl 0)">100%</button>
       <button class="ib" data-c="zoom" data-a="0.1" title="Zoom in (Ctrl +)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>
       <span class="sep"></span>
       <button class="ib" data-c="chrome" title="Open this tool in Chrome (for print preview)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span style="font-size:13px">Open in Chrome</span></button>
     </div>
     <span class="sep"></span>
+    <div id="clock" aria-label="Current time"><b></b><span></span></div>
     <button class="ib" id="lockbtn" hidden></button>
     <button class="ib" id="themebtn" title="Light / Dark mode"></button>
     </div>
@@ -318,7 +324,6 @@ const SRV=[
 
 function render(){
   if(!S) return;
-  if(window.I18N)I18N.setLang(S.lang);
   const act=S.active, t=S.tools.find(x=>x.id===act);
   // sidebar
   // title bar
@@ -329,7 +334,7 @@ function render(){
   $('#tname').classList.toggle('none',!t&&!(window.pageTitle&&pageTitle(act)));
   if(!t&&window.pageTitle&&pageTitle(act)) $('#tname i').style.background='var(--mut)';
   $('#tname em').textContent=t&&t.title&&t.title!==t.name?t.title:'';
-  if(t) $('#zv').textContent=t.zoom+'%';
+  if(t) $('#zv').textContent=(t.zoomAuto?'Fit ':'')+t.zoom+'%';
   $('#home').hidden=act!=='home';
   $('#main').style.left=S.side?'232px':'64px';
   const ex=S.extra||{},st=ex.staff||{};
@@ -406,13 +411,14 @@ addEventListener('blur',()=>document.body.classList.remove('alt'));
 $('#autobg').addEventListener('change',e=>shop.cmd('auto-bg',e.target.checked));
 function showLog(){const p=$('#lb');p.textContent=(LOG[logCh]||[]).join('\n')||'No log entries yet.';p.scrollTop=p.scrollHeight}
 
+function tick(){const d=new Date(),c=$('#clock');if(!c)return;c.querySelector('b').textContent=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).toUpperCase();c.querySelector('span').textContent=d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});c.title=d.toLocaleString('en-IN',{dateStyle:'full',timeStyle:'medium'})}
+tick();setTimeout(function loop(){tick();setTimeout(loop,1000-(Date.now()%1000)+5)},1000-(Date.now()%1000)+5);
 let rT=0;
 shop.on('state',d=>{S=d;cancelAnimationFrame(rT);rT=requestAnimationFrame(render)});
 shop.on('log',d=>{(LOG[d.ch]=LOG[d.ch]||[]).push(d.line);if(LOG[d.ch].length>400)LOG[d.ch].shift();if(!$('#logs').hidden&&d.ch===logCh)showLog()});
 shop.state().then(d=>{S=d;render()});
 shop.logs().then(d=>{LOG=d});
 </script>
-<script src="i18n.js"></script>
 <script src="pages.js"></script>
 <script src="settings.js"></script>
 </body>

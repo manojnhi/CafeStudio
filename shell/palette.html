@@ -27,7 +27,6 @@ html,body{margin:0;height:100%;background:rgba(10,14,22,.38);overflow:hidden;fon
   <div id="list" role="listbox"></div>
   <div id="foot"><span>↑ ↓ to move</span><span>Enter to run</span><span>Esc to close</span></div>
 </div>
-<script src="i18n.js"></script>
 <script>
 let ALL=[],shown=[],sel=0;
 const q=document.getElementById('q'),list=document.getElementById('list');
@@ -53,7 +52,7 @@ addEventListener('keydown',e=>{
 list.addEventListener('click',e=>{const it=e.target.closest('.it');if(it){sel=+it.dataset.i;run()}});
 list.addEventListener('mousemove',e=>{const it=e.target.closest('.it');if(it&&+it.dataset.i!==sel){sel=+it.dataset.i;list.querySelectorAll('.it').forEach((x,i)=>x.classList.toggle('sel',i===sel))}});
 document.body.addEventListener('mousedown',e=>{if(!e.target.closest('#box'))shop.palette.close()});
-shop.palette.onOpen(l=>{ALL=l;q.value='';sel=0;render();q.focus();shop.state().then(s=>window.I18N&&I18N.setLang(s.lang))});
+shop.palette.onOpen(l=>{ALL=l;q.value='';sel=0;render();q.focus()});
 </script>
 </body>
 </html>

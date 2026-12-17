@@ -1,5 +1,5 @@
 'use strict';
-// Job register (work + udhaar), rate card, receipt / token printing and WhatsApp messages.
+// Job register (work + dues), rate card, receipt / token printing and WhatsApp messages.
 const { app, ipcMain, BrowserWindow, shell, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');

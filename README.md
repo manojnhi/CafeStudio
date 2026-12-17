@@ -25,12 +25,14 @@ The installed app reads the release from your public repository. Private reposit
 ## Features
 
 - **Menu bar** (File, Edit, View, Tools, Help) and **Command palette** (Ctrl+K) for every tool and command.
-- **Jobs & Udhaar**: customer jobs with advance, tokens, who owes money, receipts on 58/80 mm thermal printers, rate card, WhatsApp messages with the text already typed.
+- **Jobs & Dues**: customer jobs with advance, tokens, who owes money, receipts on 58/80 mm thermal printers, rate card, WhatsApp messages with the text already typed.
 - **Quick actions**: saved steps that drive a tool for you (for example latest customer photo → remove background → print).
 - **Daily summary** to your phone by Telegram and/or email.
 - **Shop PCs**: connect several PCs on the same network to send customer files and see all reports together (ports 5006 and 8766).
 - **Multi-page scan to PDF**, join photos into a PDF, rename and search Customer Files.
-- **Hindi** (Devanagari) or English interface, **Save diagnostics file** for support.
+- **Save diagnostics file** for support.
+- **Live clock** (time and date) in the title bar.
+- **Fit to window**: each tool is scaled to fit the window automatically (View > Fit to Window, Ctrl+0); zoom manually with Ctrl+ / Ctrl-.
 - **Direct print**: Settings > Printing. Per tool: ask every time or print directly, printer, paper (A4, 4x6 in ...), copies, margins.
 - **Customer Files**: files saved from WhatsApp Web, UIDAI and the scanner, with thumbnails, "Send to tool", and automatic deletion after N days.
 - **Phone alerts**: notification and sound when a phone sends a file over the shop Wi-Fi.

@@ -1,7 +1,7 @@
 {
   "name": "cafe-studio",
   "productName": "Cafe Studio",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Cafe Studio - all your shop tools in one desktop app",
   "main": "main.js",
   "author": "Cafe Studio",
@@ -20,8 +20,7 @@
     "productName": "Cafe Studio",
     "asar": false,
     "electronLanguages": [
-      "en-US",
-      "hi"
+      "en-US"
     ],
     "directories": {
       "output": "dist",

@@ -7,7 +7,7 @@
   const call = async (n, a) => { const r = await shop.call(n, a); if (r && r.msg) toast(r); return r; };
   const opt = (v, label, cur) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(label)}</option>`;
   const locked = () => !!(S && S.extra && S.extra.staff.locked);
-  const TITLES = { jobs: 'Jobs & Udhaar', inbox: 'Customer Files', reports: 'Reports', settings: 'Settings' };
+  const TITLES = { jobs: 'Jobs & Dues', inbox: 'Customer Files', reports: 'Reports', settings: 'Settings' };
   window.pageTitle = id => TITLES[id] || '';
   const PG = window.PG = { rupee, ago, kb, call, opt, locked, ORIGIN };
 
@@ -34,11 +34,11 @@
     window.setRateNames && window.setRateNames(d.rates);
     const st = d.stats, lock = locked();
     const html = `
-      <div class="ph1"><div><h1>Jobs &amp; Udhaar</h1><p class="lead">Write down every customer's work, take advance, give tokens and see who still owes you money.</p></div>
+      <div class="ph1"><div><h1>Jobs &amp; Dues</h1><p class="lead">Write down every customer's work, take advance, give tokens and see who still owes you money.</p></div>
         <div class="row"><button class="btn pri" data-j="new">+ New job</button></div></div>
       <div class="stats">
         <div class="stat"><span>Open jobs</span><b>${st.open}</b><em>${st.ready} ready for pickup</em></div>
-        <div class="stat"><span>Outstanding (udhaar)</span><b>${rupee(st.dueTotal)}</b><em>${st.dueCustomers.length} customer${st.dueCustomers.length === 1 ? '' : 's'}</em></div>
+        <div class="stat"><span>Outstanding dues</span><b>${rupee(st.dueTotal)}</b><em>${st.dueCustomers.length} customer${st.dueCustomers.length === 1 ? '' : 's'}</em></div>
         <div class="stat"><span>Collected today</span><b>${rupee(st.collectedToday)}</b><em>${st.created} new · ${st.delivered} delivered</em></div>
       </div>
       <div class="bar3"><div class="seg" id="jfilter">${[['open', 'Open'], ['due', 'Payment pending'], ['delivered', 'Delivered'], ['all', 'All']].map(([k, l]) => `<button data-jf="${k}" class="${jobsState.filter === k ? 'on' : ''}">${l}</button>`).join('')}</div>

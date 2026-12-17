@@ -42,7 +42,7 @@ body.open .nav b,body.open .sr .t{opacity:1}
 <body>
 <nav id="p" aria-label="Tools">
   <button class="nav on" data-id="home" style="--c:#8A94A8"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></span><b>Home</b></button>
-  <button class="nav" data-id="jobs" data-ico="jobs" style="--c:#D3246F"><span class="ic"></span><b>Jobs &amp; Udhaar</b></button>
+  <button class="nav" data-id="jobs" data-ico="jobs" style="--c:#D3246F"><span class="ic"></span><b>Jobs &amp; Dues</b></button>
   <button class="nav" data-id="inbox" data-ico="inbox" style="--c:#0F8B8D"><span class="ic"></span><b>Customer Files</b></button>
   <button class="nav" data-id="reports" data-ico="reports" style="--c:#C27C0E"><span class="ic"></span><b>Reports</b></button>
   <div class="gap"></div>
@@ -50,7 +50,6 @@ body.open .nav b,body.open .sr .t{opacity:1}
   <button class="nav" id="navset" data-id="settings" data-ico="settings" style="--c:#6B7894;margin-top:auto"><span class="ic"></span><b>Settings</b></button>
   <div id="srv" style="margin-top:8px"></div>
 </nav>
-<script src="i18n.js"></script>
 <script>
 const ICONS={
   passport:'<path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><circle cx="12" cy="10" r="3"/><path d="M7 18c.8-2.4 2.7-3.5 5-3.5s4.2 1.1 5 3.5"/>',
@@ -79,7 +78,6 @@ const LBL={on:'Running',starting:'Starting…',off:'Stopped',error:'Problem',set
 let S=null;
 function render(){
   if(!S)return;
-  if(window.I18N)I18N.setLang(S.lang);
   document.querySelectorAll('.nav[data-ico]').forEach(b=>{const i=b.querySelector('.ic');if(!i.firstChild)i.innerHTML=svg(b.dataset.ico);b.classList.toggle('on',b.dataset.id===S.active)});
   const jb=document.querySelector('.nav[data-id=jobs] .ic');if(jb){let bd=jb.querySelector('.bdg');if(S.jobsOpen>0){if(!bd){bd=document.createElement('i');bd.className='bdg';jb.appendChild(bd)}bd.textContent=S.jobsOpen>99?'99+':S.jobsOpen}else if(bd)bd.remove()}
   const lk=S.extra&&S.extra.staff&&S.extra.staff.locked;$('#navset').style.display=lk?'none':'';

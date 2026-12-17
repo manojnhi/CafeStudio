@@ -14,10 +14,8 @@
     async general() {
       const pr = ex().prefs || {}, st = ex().staff || {};
       return `
-      <section class="card"><h3>Language</h3><p class="mut">Choose the language of menus, buttons and messages. The tools themselves have their own language setting.</p>
-        <div class="seg" id="langseg"><button data-lang="en" class="${S.lang !== 'hi' ? 'on' : ''}">English</button><button data-lang="hi" class="${S.lang === 'hi' ? 'on' : ''}">हिन्दी</button></div></section>
       <section class="card"><h3>Notifications and startup</h3>
-        ${[['notify', 'Show a notification when a phone sends a file or a file is saved'], ['sound', 'Play a sound with notifications'], ['saveScans', 'Save every scanner scan in Customer Files'], ['tray', 'Keep running in the tray when the window is closed'], ['startWithWindows', 'Start Cafe Studio when Windows starts']].map(([k, l]) => chk(k, l, pr[k])).join('')}
+        ${[['notify', 'Show a notification when a phone sends a file or a file is saved'], ['sound', 'Play a sound with notifications'], ['saveScans', 'Save every scanner scan in Customer Files'], ['autoFit', 'Fit each tool to the window automatically (turn off to always show tools at 100%)'], ['tray', 'Keep running in the tray when the window is closed'], ['startWithWindows', 'Start Cafe Studio when Windows starts']].map(([k, l]) => chk(k, l, pr[k])).join('')}
         <p class="mut">Phone alerts work for files sent over the shop Wi-Fi (offline mode). Files sent through the online QR open inside the tool itself.</p></section>
       <section class="card"><h3>Staff mode</h3>
         ${st.has ? `<p class="mut">An admin PIN is set. In staff mode the tools, jobs and receipts work normally, but Settings, adding or removing tools, deleting jobs and server setup are locked.</p>
@@ -69,7 +67,7 @@
     },
     async summary() {
       const s = (await shop.call('summary-get')) || { telegram: {}, email: {} };
-      return `<section class="card"><h3>Daily summary on your phone</h3><p class="mut">Every evening Cafe Studio sends you the day's earnings, prints, scans, open jobs and udhaar by Telegram and/or email. It needs the internet.</p>
+      return `<section class="card"><h3>Daily summary on your phone</h3><p class="mut">Every evening Cafe Studio sends you the day's earnings, prints, scans, open jobs and dues by Telegram and/or email. It needs the internet.</p>
         <label class="chk big"><input type="checkbox" id="smOn" ${s.enabled ? 'checked' : ''}> Send the summary every day at <input id="smTime" type="time" value="${esc(s.time || '21:30')}" style="width:110px"></label></section>
       <section class="card"><h3>Telegram (free)</h3><p class="mut">1) In Telegram open <b>@BotFather</b>, send /newbot and copy the token it gives you. 2) Open your new bot and press Start. 3) Open <b>@userinfobot</b> to see your chat ID. Paste both below.</p>
         <div class="grid2">${F('tgToken', 'Bot token' + (s.telegram.hasToken ? ' (saved — leave empty to keep)' : ''), '', '123456:ABC…', 'password')}${F('tgChat', 'Your chat ID', s.telegram.chatId, '123456789')}</div>
@@ -168,7 +166,6 @@
     const b = ev.target.closest('button'); if (!b || b.disabled || S.active !== 'settings') return;
     const d = b.dataset;
     if (d.tab) { tab = d.tab; qEdit = null; return refresh(); }
-    if (d.lang) { shop.cmd('lang', d.lang); return; }
     if (d.sx === 'diag') return call('diag-save');
     if (d.st === 'set') { const r = await call('staff-set-pin', { pin: $('#newPin').value }); if (r && r.ok) refresh(); return; }
     if (d.st === 'lock') return call('staff-lock');

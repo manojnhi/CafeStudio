@@ -383,8 +383,8 @@ module.exports = function init(ctx) {
   };
   handle('prefs-set', wrap(async p => {
     if (F.locked()) return LOCKED;
-    for (const k of ['tray', 'startWithWindows', 'notify', 'sound', 'saveScans']) if (k in p) cfg[k] = !!p[k];
-    saveCfg(); F.refreshTray(); F.applyStartup(); ctx.pushState(); return { ok: true, msg: '' };
+    for (const k of ['tray', 'startWithWindows', 'notify', 'sound', 'saveScans', 'autoFit']) if (k in p) cfg[k] = !!p[k];
+    saveCfg(); F.refreshTray(); F.applyStartup(); ctx.applyZoom(); ctx.pushState(); return { ok: true, msg: '' };
   }));
 
   // ------------------------------------------------------------ navigation: order, names, colours, icons
@@ -542,7 +542,7 @@ module.exports = function init(ctx) {
   F.extraState = () => ({
     staff: { has: !!cfg.staff.pinHash, locked: F.locked() },
     update: F.update, setup: F.setup,
-    prefs: { tray: cfg.tray !== false, startWithWindows: !!cfg.startWithWindows, notify: cfg.notify !== false, sound: cfg.sound !== false, saveScans: cfg.saveScans !== false },
+    prefs: { tray: cfg.tray !== false, startWithWindows: !!cfg.startWithWindows, notify: cfg.notify !== false, sound: cfg.sound !== false, saveScans: cfg.saveScans !== false, autoFit: cfg.autoFit !== false },
     backup: { last: cfg.lastBackup || 0, folder: (cfg.autoBackup || {}).folder || '', everyDays: (cfg.autoBackup || {}).everyDays || 7 },
     inboxDir: F.inboxDir(),
   });

@@ -132,8 +132,8 @@ function watchTools() {
 }
 
 // ---------------------------------------------------------------- logs
-const HI = require('./shell/i18n.js');
-const L = s => (cfg.lang === 'hi' && typeof s === 'string') ? (HI.tr(s)) : s;
+const L = s => s;                  // the interface is English only
+delete cfg.lang;
 const LOG_DIR = path.join(app.getPath('userData'), 'logs');
 try { fs.mkdirSync(LOG_DIR, { recursive: true }); for (const n of fs.readdirSync(LOG_DIR)) { const f = path.join(LOG_DIR, n); if (Date.now() - fs.statSync(f).mtimeMs > 7 * 864e5) fs.unlinkSync(f); } } catch (e) {}
 let logBuf = [], logT = null;
@@ -431,13 +431,25 @@ function snapshot() {
   return {
     active, toolsDir, version: app.getVersion(), autoBg: !!cfg.autoBg, side: sideOpen, lastTool: lastToolId, packaged: app.isPackaged,
     allTools: ALL_TOOLS.map(t => ({ id: t.id, name: t.name, baseName: t.baseName, color: t.color, baseColor: t.baseColor, icon: t.icon, baseIcon: t.baseIcon, hidden: !!t.hidden, fileName: t.fileName, custom: t.custom })),
-    extra: F ? F.extraState() : null, lang: cfg.lang || 'en', quick: cfg.quick || [], quickRunning: ctx && ctx.quick ? ctx.quick.running() : '', jobsOpen: ctx && ctx.jobs ? ctx.jobs.stats().open : 0, theme: cfg.theme, dark: nativeTheme.shouldUseDarkColors,
+    extra: F ? F.extraState() : null, quick: cfg.quick || [], quickRunning: ctx && ctx.quick ? ctx.quick.running() : '', jobsOpen: ctx && ctx.jobs ? ctx.jobs.stats().open : 0, theme: cfg.theme, dark: nativeTheme.shouldUseDarkColors,
     status,
     tools: TOOLS.map(t => ({ id: t.id, name: t.name, desc: t.desc, color: t.color, icon: t.icon, custom: t.custom, fileName: t.fileName, available: true, loaded: views.has(t.id),
-      zoom: Math.round((cfg.zoom[t.id] || 1) * 100), title: views.has(t.id) ? views.get(t.id).view.webContents.getTitle() : '' })),
+      zoom: Math.round(effectiveZoom(t.id) * 100), zoomAuto: !cfg.zoom[t.id] && cfg.autoFit !== false, title: views.has(t.id) ? views.get(t.id).view.webContents.getTitle() : '' })),
   };
 }
 
+// Tools were designed for a wide desktop browser. Unless you set a zoom yourself, each tool is scaled so that it fits the window the way it would in Chrome.
+const FIT_W = 1280, FIT_H = 720, FIT_MIN = 0.55;
+function effectiveZoom(id) {
+  if (cfg.zoom[id]) return cfg.zoom[id];                       // chosen by the user
+  if (cfg.autoFit === false || !win) return 1;
+  const [w, h] = win.getContentSize();
+  const z = Math.min(1, (w - SIDEBAR) / FIT_W, (h - TOPBAR) / FIT_H);
+  return Math.max(FIT_MIN, Math.round(z * 20) / 20);           // steps of 5% so small resizes do not make the page jump
+}
+function applyZoomAll() {
+  for (const [id, v] of views) { const wc = v.view.webContents; if (wc.isDestroyed()) continue; const z = effectiveZoom(id); if (Math.abs(wc.getZoomFactor() - z) > 0.004) wc.setZoomFactor(z); }
+}
 function layout() {
   if (!win) return;
   const [w, h] = win.getContentSize();
@@ -448,6 +460,7 @@ function layout() {
     v.view.setVisible(show);
     if (show) v.view.setBounds(b);
   }
+  applyZoomAll();
   layoutSide();
 }
 let sideView = null, sideOpen = false;
@@ -465,11 +478,11 @@ function makeView(t) {
   win.contentView.addChildView(view);
   if (sideView) win.contentView.addChildView(sideView);   // rail always stays on top of the tools
   const wc = view.webContents;
-  wc.setZoomFactor(cfg.zoom[t.id] || 1);
+  wc.setZoomFactor(effectiveZoom(t.id));
   wc.on('did-fail-load', (e, code, desc, url, main) => { if (main && code !== -3) { rec.failed = true; log('app', t.name + ' failed to load: ' + desc); } });
   wc.on('page-title-updated', () => pushState());
   wc.on('did-create-window', w => { if (F) F.trackChild(wc, w.webContents, t.id); });
-  wc.on('did-finish-load', () => { wc.setZoomFactor(cfg.zoom[t.id] || 1); pushState(); });
+  wc.on('did-finish-load', () => { wc.setZoomFactor(effectiveZoom(t.id)); pushState(); });
   wc.on('render-process-gone', (e, d) => { log('app', t.name + ' crashed (' + d.reason + ') — reloading'); setTimeout(() => { if (!wc.isDestroyed()) wc.reload(); }, 500); });
   wc.loadURL(ORIGIN + t.route);
   layout();
@@ -519,8 +532,8 @@ function shortcut(input) {
 }
 function zoom(d) {
   const wc = currentWC(); if (!wc) return;
-  let z = d === 0 ? 1 : Math.round((wc.getZoomFactor() + d) * 10) / 10;
-  z = Math.min(2, Math.max(0.5, z));
+  if (d === 0) { delete cfg.zoom[active]; saveCfg(); wc.setZoomFactor(effectiveZoom(active)); pushState(); return; }   // back to fit-to-window
+  const z = Math.min(2, Math.max(0.4, Math.round((wc.getZoomFactor() + d) * 20) / 20));
   wc.setZoomFactor(z); cfg.zoom[active] = z; saveCfg(); pushState();
 }
 
@@ -568,7 +581,7 @@ nativeTheme.on('updated', () => {
 function createWindow() {
   shellCreating = true;
   win = new BrowserWindow({
-    width: 1360, height: 860, minWidth: 980, minHeight: 620, show: false, backgroundColor: chrome().color,
+    width: 1360, height: 860, minWidth: 760, minHeight: 480, show: false, backgroundColor: chrome().color,
     title: 'Cafe Studio', icon: path.join(__dirname, 'icon.png'),
     titleBarStyle: 'hidden', titleBarOverlay: Object.assign({ height: TOPBAR }, chrome()),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, spellcheck: false },
@@ -707,7 +720,6 @@ async function runCmd(c, arg) {
       break;
     }
     case 'theme': cfg.theme = ['light', 'dark', 'system'].includes(arg) ? arg : 'system'; saveCfg(); applyTheme(); pushState(); break;
-    case 'lang': cfg.lang = arg === 'hi' ? 'hi' : 'en'; saveCfg(); pushState(); if (win) win.setTitle(cfg.lang === 'hi' ? 'कैफ़े स्टूडियो' : 'Cafe Studio'); break;
     case 'auto-bg': cfg.autoBg = !!arg; saveCfg(); break;
     case 'copy': clipboard.writeText(String(arg || '')); break;
   }
@@ -717,7 +729,7 @@ ipcMain.on('cmd', (e, c, arg) => runCmd(c, arg));
 
 // ---------------------------------------------------------------- menu bar (File, Edit, View, Tools, Help) — drawn in the title bar, opened as native menus
 const MENUS = ['file', 'edit', 'view', 'tools', 'help'];
-function ui(msg) { if (msg && msg.toast && cfg.lang === 'hi') msg = Object.assign({}, msg, { toast: Object.assign({}, msg.toast, { msg: L(msg.toast.msg) }) }); sendShell('ui', msg); }
+function ui(msg) { sendShell('ui', msg); }
 function toast(r) { if (r && r.msg) ui({ toast: r }); }
 function shortcutsHelp() {
   dialog.showMessageBox(win, { type: 'info', title: L('Keyboard shortcuts'), message: L('Keyboard shortcuts'), buttons: ['OK'],
@@ -767,7 +779,7 @@ function menuTemplateRaw(name) {
       { label: 'Home', accelerator: 'Ctrl+1', type: 'radio', checked: active === 'home', click: () => openTool('home') },
       ...TOOLS.map((x, i) => ({ label: x.name.replace(/&/g, '&&'), accelerator: i < 8 ? 'Ctrl+' + (i + 2) : undefined, type: 'radio', checked: active === x.id, click: () => openTool(x.id) })),
       { type: 'separator' },
-      { label: 'Jobs & Udhaar', type: 'radio', checked: active === 'jobs', click: () => openTool('jobs') },
+      { label: 'Jobs & Dues', type: 'radio', checked: active === 'jobs', click: () => openTool('jobs') },
       { label: 'Customer Files', type: 'radio', checked: active === 'inbox', click: () => openTool('inbox') },
       { label: 'Reports', type: 'radio', checked: active === 'reports', click: () => openTool('reports') },
       { label: 'Settings', type: 'radio', checked: active === 'settings', click: () => openTool('settings') },
@@ -777,12 +789,9 @@ function menuTemplateRaw(name) {
       { type: 'separator' },
       { label: 'Zoom In', accelerator: 'Ctrl+=', enabled: onTool, click: () => zoom(0.1) },
       { label: 'Zoom Out', accelerator: 'Ctrl+-', enabled: onTool, click: () => zoom(-0.1) },
-      { label: 'Actual Size', accelerator: 'Ctrl+0', enabled: onTool, click: () => zoom(0) },
+      { label: 'Fit to Window', accelerator: 'Ctrl+0', enabled: onTool, click: () => zoom(0) },
+      { label: 'Actual Size (100%)', enabled: onTool, click: () => { cfg.zoom[active] = 1; saveCfg(); applyZoomAll(); pushState(); } },
       { type: 'separator' },
-      { label: 'Language', submenu: [
-        { label: 'English', type: 'radio', checked: cfg.lang !== 'hi', click: () => runCmd('lang', 'en') },
-        { label: 'हिन्दी (Hindi)', type: 'radio', checked: cfg.lang === 'hi', click: () => runCmd('lang', 'hi') },
-      ] },
       { label: 'Theme', submenu: [
         { label: 'Light', type: 'radio', checked: cfg.theme === 'light', click: () => runCmd('theme', 'light') },
         { label: 'Dark', type: 'radio', checked: cfg.theme === 'dark', click: () => runCmd('theme', 'dark') },
@@ -845,7 +854,7 @@ function paletteList() {
   paletteCmds = new Map(); const out = []; let n = 0;
   const add = (group, label, hint, fn) => { const id = 'c' + (n++); paletteCmds.set(id, fn); out.push({ id, group, label, hint: hint || '' }); };
   add('Go to', 'Home', 'Ctrl+1', () => openTool('home'));
-  add('Go to', 'Jobs & Udhaar', '', () => openTool('jobs'));
+  add('Go to', 'Jobs & Dues', '', () => openTool('jobs'));
   add('Go to', 'Customer Files', '', () => openTool('inbox'));
   for (const a of cfg.quick || []) add('Quick actions', a.name, '', () => ctx.quick.run(a.id).then(toast, e => toast({ ok: false, msg: e.message })));
   add('Go to', 'Reports', '', () => openTool('reports'));
@@ -859,7 +868,6 @@ function paletteList() {
     } };
     walk(menuTemplate(m), '');
   }
-  if (cfg.lang === 'hi') for (const o of out) { o.label = L(o.label); o.group = L(o.group); }
   return out;
 }
 function openPalette() {
@@ -902,7 +910,7 @@ app.whenReady().then(() => {
 
   ctx = {
     cfg, saveCfg, log, ui, ORIGIN, IS_WIN, pushState, status, bg, runCmd, openTool, scanTools, handlers: {}, runScan, logDir: () => LOG_DIR, F: () => F, activeTool: () => active,
-    win: () => win, toolsDir: () => toolsDir, TOOLS: () => TOOLS, views,
+    applyZoom: () => { applyZoomAll(); pushState(); }, win: () => win, toolsDir: () => toolsDir, TOOLS: () => TOOLS, views,
     lastTool: () => lastToolId || (TOOLS[0] || {}).id || '', setQuitting: () => { quitting = true; },
   };
   F = require('./features')(ctx);

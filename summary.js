@@ -20,13 +20,11 @@ module.exports = function init(ctx) {
   const open = v => { if (!v) return ''; try { if (v.startsWith('enc:')) return safeStorage.decryptString(Buffer.from(v.slice(4), 'base64')); if (v.startsWith('raw:')) return Buffer.from(v.slice(4), 'base64').toString(); } catch (e) {} return ''; };
 
   S.build = () => {
-    const hi = cfg.lang === 'hi', r = ctx.F().report(), js = ctx.jobs.stats(), d = new Date();
-    const L = hi
-      ? { t: 'आज का हिसाब', e: 'कमाई', p: 'प्रिंट', s: 'स्कैन', bg: 'बैकग्राउंड हटाए', f: 'आईं फाइलें', j: 'काम', n: 'नए', dl: 'दिए गए', o: 'बाकी', rd: 'तैयार', u: 'उधार बाकी', c: 'ग्राहक', top: 'सबसे ज़्यादा बाकी', m: 'इस महीने' }
-      : { t: 'Daily summary', e: 'Earnings', p: 'Prints', s: 'Scans', bg: 'Background removals', f: 'Files received', j: 'Jobs', n: 'new', dl: 'delivered', o: 'open', rd: 'ready', u: 'Outstanding (udhaar)', c: 'customers', top: 'Highest dues', m: 'This month' };
+    const r = ctx.F().report(), js = ctx.jobs.stats(), d = new Date();
+    const L = { t: 'Daily summary', e: 'Earnings', p: 'Prints', s: 'Scans', bg: 'Background removals', f: 'Files received', j: 'Jobs', n: 'new', dl: 'delivered', o: 'open', rd: 'ready', u: 'Outstanding dues', c: 'customers', top: 'Highest dues', m: 'This month' };
     const sum = k => r.rows.reduce((a, x) => a + (x[k] || 0), 0);
     const lines = [
-      '☕ Cafe Studio — ' + L.t + ' (' + d.toLocaleDateString(hi ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + ')',
+      '☕ Cafe Studio — ' + L.t + ' (' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + ')',
       '',
       L.e + ': ' + rupee(r.todayAmount),
       L.p + ': ' + sum('prints') + ' · ' + L.s + ': ' + sum('scans') + ' · ' + L.bg + ': ' + sum('bg') + ' · ' + L.f + ': ' + sum('received'),
@@ -58,7 +56,7 @@ module.exports = function init(ctx) {
     if (!m.host || !m.to) throw new Error('Email is not set up (server and recipient).');
     const nm = require('nodemailer');
     const tr = nm.createTransport({ host: m.host, port: Number(m.port) || 587, secure: !!m.secure, auth: m.user ? { user: m.user, pass: open(m.pass) } : undefined, connectionTimeout: 15000, greetingTimeout: 15000 });
-    await tr.sendMail({ from: m.from || m.user || 'cafe-studio@localhost', to: m.to, subject: 'Cafe Studio — ' + (cfg.lang === 'hi' ? 'आज का हिसाब' : 'daily summary'), text });
+    await tr.sendMail({ from: m.from || m.user || 'cafe-studio@localhost', to: m.to, subject: 'Cafe Studio — ' + 'daily summary', text });
   };
   S.sendAll = async (channels) => {
     const text = S.build(), done = [], errs = [];
